@@ -1,0 +1,196 @@
+#include "core_sram.h"
+#include "grid.h"
+#include "model.h"
+#include "profiler.h"
+#include "ranc_config.h"
+#include "ranc_status.h"
+#include "sim.h"
+
+#include <errno.h>
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define DEFAULT_CONFIG "configs/default.json"
+#define DEFAULT_OUT    "build/out"
+#define DEFAULT_TICKS  16u
+#define MAX_SETS       64
+
+/* Ma thoat */
+#define EXIT_ARGS      2  /* sai tham so dong lenh */
+#define EXIT_NOT_IMPL  3  /* chay toi mot ham chua cai dat */
+
+static void usage(const char *prog)
+{
+    fprintf(stderr,
+            "Cach dung: %s [tuy chon]\n"
+            "  --config <file>    file cau hinh JSON (mac dinh %s)\n"
+            "  --set key=value    ghi de mot tham so (dung nhieu lan duoc)\n"
+            "  --model <file>     mo hinh input.json can nap (tuy chon)\n"
+            "  --ticks <n>        so tick can mo phong (mac dinh %u)\n"
+            "  --out <thu muc>    thu muc ket qua (mac dinh %s)\n"
+            "  --help             in huong dan nay\n",
+            prog, DEFAULT_CONFIG, DEFAULT_TICKS, DEFAULT_OUT);
+}
+
+static int need_value(int i, int argc, const char *opt)
+{
+    if (i + 1 >= argc) {
+        fprintf(stderr, "loi: %s can mot gia tri\n", opt);
+        return 0;
+    }
+    return 1;
+}
+
+/* In ket qua mot buoc. Tra 1 neu duoc di tiep (OK hoac chua cai dat). */
+static int report(const char *step, int rc, int *not_impl)
+{
+    if (rc == RANC_OK) {
+        printf("%s: ok\n", step);
+        return 1;
+    }
+    if (rc == RANC_ERR_NOT_IMPLEMENTED) {
+        printf("%s: %s\n", step, ranc_status_str(rc));
+        *not_impl = 1;
+        return 1;
+    }
+    fprintf(stderr, "loi: %s that bai: %s (ma %d)\n", step,
+            ranc_status_str(rc), rc);
+    return 0;
+}
+
+int main(int argc, char **argv)
+{
+    const char *config_path = DEFAULT_CONFIG;
+    const char *model_path = NULL;
+    const char *out_dir = DEFAULT_OUT;
+    const char *sets[MAX_SETS];
+    int num_sets = 0;
+    uint64_t ticks = DEFAULT_TICKS;
+    ranc_config cfg;
+    profiler_t prof;
+    ranc_grid grid;
+    uint32_t row_bits, rows;
+    int i, rc, ok = 1, not_impl = 0;
+
+    for (i = 1; i < argc; i++) {
+        const char *a = argv[i];
+        if (strcmp(a, "--help") == 0 || strcmp(a, "-h") == 0) {
+            usage(argv[0]);
+            return 0;
+        } else if (strcmp(a, "--config") == 0) {
+            if (!need_value(i, argc, a)) return EXIT_ARGS;
+            config_path = argv[++i];
+        } else if (strcmp(a, "--model") == 0) {
+            if (!need_value(i, argc, a)) return EXIT_ARGS;
+            model_path = argv[++i];
+        } else if (strcmp(a, "--set") == 0) {
+            if (!need_value(i, argc, a)) return EXIT_ARGS;
+            if (num_sets >= MAX_SETS) {
+                fprintf(stderr, "loi: qua nhieu --set (toi da %d)\n", MAX_SETS);
+                return EXIT_ARGS;
+            }
+            sets[num_sets++] = argv[++i];
+        } else if (strcmp(a, "--ticks") == 0) {
+            const char *v;
+            char *end = NULL;
+            unsigned long long n;
+            if (!need_value(i, argc, a)) return EXIT_ARGS;
+            v = argv[++i];
+            errno = 0;
+            n = strtoull(v, &end, 10);
+            if (v[0] < '0' || v[0] > '9' || errno != 0 || *end != '\0') {
+                fprintf(stderr, "loi: --ticks '%s' khong phai so nguyen khong am\n", v);
+                return EXIT_ARGS;
+            }
+            ticks = (uint64_t)n;
+        } else if (strcmp(a, "--out") == 0) {
+            if (!need_value(i, argc, a)) return EXIT_ARGS;
+            out_dir = argv[++i];
+        } else {
+            fprintf(stderr, "loi: tuy chon khong ro '%s'\n", a);
+            usage(argv[0]);
+            return EXIT_ARGS;
+        }
+    }
+
+    /* 1. Cau hinh: mac dinh -> file JSON -> cac --set */
+    ranc_config_default(&cfg);
+    rc = ranc_config_load_json(&cfg, config_path);
+    if (rc != RANC_OK) {
+        fprintf(stderr, "loi: khong doc duoc cau hinh '%s': %s\n",
+                config_path, ranc_status_str(rc));
+        return 1;
+    }
+    for (i = 0; i < num_sets; i++) {
+        rc = ranc_config_set_kv(&cfg, sets[i]);
+        if (rc != RANC_OK) {
+            fprintf(stderr, "loi: --set '%s': %s (khoa khong ton tai hoac gia tri sai)\n",
+                    sets[i], ranc_status_str(rc));
+            return 1;
+        }
+    }
+    rc = ranc_config_validate(&cfg);
+    if (rc != RANC_OK) {
+        fprintf(stderr, "loi: cau hinh khong hop le: %s\n", ranc_status_str(rc));
+        return 1;
+    }
+
+    row_bits = csram_row_bits(&cfg);
+    rows = core_sram_max_rows(&cfg);
+    printf("ranc_sim: cau hinh %s\n", config_path);
+    printf("  luoi core       : %" PRIu32 " x %" PRIu32 " (%" PRIu32 " core)\n",
+           cfg.num_cores_x, cfg.num_cores_y, cfg.num_cores_x * cfg.num_cores_y);
+    printf("  core            : %" PRIu32 " axon, %" PRIu32 " neuron, %" PRIu32
+           " trong so, %" PRIu32 " bit, T = %" PRIu32 "\n",
+           cfg.num_axons, cfg.num_neurons, cfg.num_weights, cfg.bits,
+           cfg.max_tick_offset);
+    printf("  dong CSRAM      : %" PRIu32 " bit (%.3f byte)\n",
+           row_bits, bits_to_bytes(row_bits));
+    printf("  dung luong SRAM : %" PRIu32 " byte -> so dong SRAM = %" PRIu32 "\n",
+           cfg.sram_capacity_bytes, rows);
+    if (rows < cfg.num_neurons) {
+        printf("  (chu y: SRAM chi chua %" PRIu32 " / %" PRIu32 " neuron)\n",
+               rows, cfg.num_neurons);
+    }
+    printf("  chien luoc      : row_scan=%s axon_scan=%s writeback=%s"
+           " skip_idle_cores=%" PRIu32 "\n",
+           ranc_row_scan_name(cfg.row_scan), ranc_axon_scan_name(cfg.axon_scan),
+           ranc_writeback_name(cfg.writeback), cfg.skip_idle_cores);
+    printf("  mo phong        : %" PRIu64 " tick, ket qua -> %s\n", ticks, out_dir);
+    fflush(stdout);
+
+    /* 2. Khoi tao profiler + luoi core */
+    rc = prof_init(&prof, cfg.num_cores_x * cfg.num_cores_y);
+    if (rc != RANC_OK) {
+        fprintf(stderr, "loi: khoi tao profiler: %s\n", ranc_status_str(rc));
+        return 1;
+    }
+    rc = grid_init(&grid, &cfg, &prof);
+    if (rc != RANC_OK) {
+        fprintf(stderr, "loi: khoi tao luoi core: %s\n", ranc_status_str(rc));
+        prof_free(&prof);
+        return 1;
+    }
+
+    /* 3. Nap mo hinh (neu co) va chay mo phong */
+    if (model_path != NULL) {
+        ok = report("model_json_load", model_json_load(&grid, &cfg, model_path),
+                    &not_impl);
+    } else {
+        printf("model_json_load: bo qua (khong co --model, luoi rong)\n");
+    }
+    if (ok) {
+        ok = report("sim_run", sim_run(&grid, &cfg, &prof, ticks, out_dir),
+                    &not_impl);
+    }
+    fflush(stdout);
+
+    grid_free(&grid);
+    prof_free(&prof);
+    if (!ok) {
+        return 1;
+    }
+    return not_impl ? EXIT_NOT_IMPL : 0;
+}
