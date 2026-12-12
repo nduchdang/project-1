@@ -1,14 +1,67 @@
 #ifndef RANC_NEURON_BLOCK_H
 #define RANC_NEURON_BLOCK_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
-#include "core.h"
+#include "csram_row.h"
+#include "profiler.h"
 #include "ranc_config.h"
 
-/* Tinh mot neuron (dong 'row' cua CSRAM) voi vector axon dau vao.
- * *fired = 1 neu neuron phat spike. Chua cai dat. */
-int neuron_block_run(ranc_core *c, const ranc_config *cfg, uint32_t row,
-                     const uint64_t *axon_spikes, int *fired);
+/* HOP DONG GIUA B (core controller) VA A (neuron block).
+ *
+ * 1. Pham vi
+ *    Moi lan goi tinh 1 neuron trong 1 tick. 'row' da duoc B giai ma
+ *    (core_sram_read + csram_row_decode). A sua thang row->v; cac truong
+ *    khac cua row khong doi. Ham luon ghi *fired: true neu neuron ban,
+ *    false neu khong.
+ *
+ * 2. Thu tu tinh (dung theo RANC goc: neuronblock.cpp, corecontroller.cpp)
+ *    a) AND: axon i (0..A-1) tich cuc khi bit i cua row->conn VA bit i cua
+ *       axon_spikes deu bang 1.
+ *    b) Cong weight theo loai axon: voi moi axon tich cuc,
+ *       v += row->weights[axon_type[i]].
+ *    c) Leak: v += row->leak (luon cong, ke ca khi khong co spike).
+ *    d) So nguong duong: v >= th_pos -> *fired = true.
+ *    e) Reset theo reset_mode (0 = tuyet doi, 1 = tuyen tinh):
+ *       - v >= th_pos:      mode 0: v = v_reset;    mode 1: v = v - th_pos.
+ *       - phia am: v < th_neg (cfg->neuron_reset_type = 0, bat doi xung)
+ *                  hoac v <= th_neg (neuron_reset_type = 1, doi xung):
+ *                           mode 0: v = -v_reset;   mode 1: v = v - th_neg.
+ *       - con lai: giu nguyen v.
+ *
+ * 3. Phan cong dem
+ *    - A dem qua prof (core = core_id):
+ *        OP_AND: 1 phep, rong A bit         -> prof_ops(prof, core_id, PROF_OP_AND, 1, A)
+ *        OP_ADD: (so axon tich cuc + 1 leak) phep, moi phep rong cfg->bits bit.
+ *      So nguong va reset khong dem.
+ *    - B dem SRAM_READ/WRITE, SCHED_*, PKT_* (cac ham core_sram_*, sched_*,
+ *      noc_send tu dem).
+ *    - Ham KHONG doc/ghi SRAM, KHONG tao packet. Neu *fired, B tao packet tu
+ *      row->dx, dy, dst_axon, dst_tick.
+ *    - prof == NULL thi khong dem.
+ *
+ * 4. Gia tri tra ve
+ *    - RANC_OK.
+ *    - RANC_ERR_ARG: cfg/row/axon_spikes/axon_type/fired NULL, hoac
+ *      prof != NULL ma core_id >= prof->num_cores.
+ *    - RANC_ERR_RANGE: axon tich cuc co axon_type >= W, hoac v cuoi cung
+ *      khong vua cfg->bits bit co dau (bao loi, khong cat bot).
+ *    Khi loi: row giu nguyen, khong dem gi, *fired khong xac dinh.
+ *
+ * Tham so
+ *    axon_spikes: bitvec A bit (BITVEC_WORDS(A) word), lay tu
+ *                 sched_read_current; B doc 1 lan moi tick, dung cho moi neuron.
+ *    axon_type:   [A] loai cua tung axon, 0..W-1 (ranc_core.axon_type).
+ *
+ * Cach B goi (core_controller_tick), voi moi dong can quet:
+ *    core_sram_read -> csram_row_decode -> neuron_block_run
+ *    -> csram_row_encode -> core_sram_write.
+ * Ghi chu: truong hop cfg->axon_scan = "active" se do A chot o T13.
+ * Hien tai la stub trong src/stubs.c (tra RANC_ERR_NOT_IMPLEMENTED); o T13 A
+ * viet src/neuron_block.c va xoa stub. */
+int neuron_block_run(const ranc_config *cfg, csram_row_t *row,
+                     const uint64_t *axon_spikes, const uint8_t *axon_type,
+                     profiler_t *prof, uint32_t core_id, bool *fired);
 
 #endif

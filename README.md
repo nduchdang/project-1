@@ -162,7 +162,8 @@ Mọi số đếm đều tính bằng **bit**. Chỉ khi xuất CSV mới đổi
 | `SCHED_READ` | `sched_read_current` | 1 | A (256) |
 | `SCHED_WRITE` | `sched_write` | 1 | **1** (chỉ đặt 1 bit) |
 | `SCHED_CLEAR` | `sched_clear_current` | 1 | A (256) |
-| `OP_AND`, `OP_ADD` | `neuron_block_run` (`prof_ops`) | số phép | số phép × độ rộng mỗi phép |
+| `OP_AND` | `neuron_block_run` | 1 mỗi neuron | A (256) |
+| `OP_ADD` | `neuron_block_run` | số axon tích cực + 1 (leak) | số phép × `bits` (9) |
 | `PKT_SEND`, `PKT_HOP`, `PKT_DELIVER` | `noc_send` | 1 | (T22) |
 
 Những thứ **không** được đếm:
@@ -248,6 +249,54 @@ Thông báo chi tiết nằm trong `model.error`, ví dụ
 Pixel 176..255 nằm trong cả core 0 và core 1, và pixel 783 đi vào core 3,
 axon 255.
 
+## Hợp đồng A–B (`neuron_block_run`)
+
+B (core controller) gọi, A (neuron block) cài đặt ở T13. Chi tiết xem
+comment trong `include/neuron_block.h`.
+
+```c
+int neuron_block_run(const ranc_config *cfg, csram_row_t *row,
+                     const uint64_t *axon_spikes, const uint8_t *axon_type,
+                     profiler_t *prof, uint32_t core_id, bool *fired);
+```
+
+1. **Phạm vi.** Mỗi lần gọi tính 1 neuron trong 1 tick. `row` do B đã giải mã
+   (`core_sram_read` → `csram_row_decode`). A sửa thẳng `row->v`. Hàm luôn ghi
+   `*fired` (`true` nếu neuron bắn).
+2. **Thứ tự tính** (giống RANC gốc):
+   1. AND(connection, spike): axon i được tính khi `conn[i]` và `spike[i]`
+      đều bằng 1;
+   2. cộng `weights[axon_type[i]]` cho mỗi axon được tính;
+   3. cộng `leak` (luôn cộng, kể cả khi không có spike);
+   4. so ngưỡng: `v >= th_pos` thì bắn;
+   5. reset theo `reset_mode`:
+      - khi bắn: mode 0 đặt `v = v_reset`, mode 1 đặt `v -= th_pos`;
+      - phía âm (`v < th_neg` nếu `neuron_reset_type` = 0, `v <= th_neg`
+        nếu = 1): mode 0 đặt `v = -v_reset`, mode 1 đặt `v -= th_neg`.
+3. **Phân công đếm.**
+   - A đếm `OP_AND` (1 phép rộng A bit) và `OP_ADD` (số axon tích cực + 1
+     phép, mỗi phép rộng `bits` bit) qua `prof`.
+   - B đếm `SRAM_READ/WRITE`, `SCHED_*`, `PKT_*`.
+   - Hàm không đọc/ghi SRAM và không tạo packet. Nếu `*fired` thì B tạo packet
+     từ `dx`, `dy`, `dst_axon`, `dst_tick`.
+4. **Giá trị trả về.**
+   - `RANC_OK` khi thành công.
+   - `RANC_ERR_ARG`: con trỏ `NULL`, hoặc `core_id` ngoài profiler.
+   - `RANC_ERR_RANGE`: `axon_type` ≥ W, hoặc `v` cuối không vừa `bits` bit có
+     dấu (báo lỗi, không cắt bớt).
+   - Khi lỗi: `row` giữ nguyên, không đếm gì.
+   - `prof == NULL` thì không đếm.
+
+So với bản phác thảo ban đầu, chữ ký có hai chỗ khác:
+
+- thêm `axon_type` để chọn weight theo loại axon;
+- `axon_spikes` là bitvec `uint64_t` (lấy thẳng từ `sched_read_current`),
+  để AND với `row->conn` theo từng word.
+
+Hiện hàm vẫn là stub (`RANC_ERR_NOT_IMPLEMENTED`). Khi đó
+`tests/test_neuron_block.c` in `SKIP`, nhưng `make test` vẫn qua. Test này có
+sẵn ca 4 axon × 2 neuron với số liệu tính tay, dùng làm chuẩn cho T13.
+
 ## Module và phân công
 
 | Module | File | Trạng thái | Task | Phụ trách |
@@ -263,7 +312,7 @@ axon 255.
 | Nạp model + meta | `model_json.h/.c` | xong | T08 | B |
 | Ánh xạ ảnh → packet | `input_map.h/.c` | xong | T11 | B |
 | Tiện ích JSON | `json_util.h/.c` | xong | T08 | B |
-| Neuron block | `neuron_block.h` → `neuron_block_run` | stub | T13 | A |
+| Neuron block | `neuron_block.h` → `neuron_block_run` | stub (đã chốt hợp đồng) | T13 | A |
 | Core controller | `core_controller.h` → `core_controller_tick` | stub | T19 | B |
 | Router / NoC (XY) | `noc.h` → `noc_send` | stub | T22 | B |
 | Vòng lặp tick | `sim.h` → `sim_run` | stub | T21/T24 | Chung |

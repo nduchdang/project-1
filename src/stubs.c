@@ -6,13 +6,16 @@
 #include "ranc_status.h"
 #include "sim.h"
 
-int neuron_block_run(ranc_core *c, const ranc_config *cfg, uint32_t row,
-                     const uint64_t *axon_spikes, int *fired)
+int neuron_block_run(const ranc_config *cfg, csram_row_t *row,
+                     const uint64_t *axon_spikes, const uint8_t *axon_type,
+                     profiler_t *prof, uint32_t core_id, bool *fired)
 {
-    (void)c;
     (void)cfg;
     (void)row;
     (void)axon_spikes;
+    (void)axon_type;
+    (void)prof;
+    (void)core_id;
     (void)fired;
     return RANC_ERR_NOT_IMPLEMENTED;
 }
