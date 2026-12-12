@@ -1,6 +1,6 @@
 # RANC simulator (C11)
 #   make            -> build/ranc_sim
-#   make test       -> bien dich va chay moi tests/test_*.c
+#   make test       -> build ranc_sim, chay moi tests/test_*.c va tests/test_cli.sh
 #   make clean
 # Kiem tra bo nho:
 #   make test CFLAGS="-std=c11 -O1 -g -fsanitize=address,undefined"
@@ -67,11 +67,13 @@ $(BUILD)/tests/%$(EXE): tests/%.c $(LIB_OBJS) $(HEADERS) $(FLAGS_STAMP)
 	@mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(ALL_CFLAGS) $< $(LIB_OBJS) $(LDFLAGS) -o $@
 
-test: $(TEST_BINS)
+# make test build ca build/ranc_sim, chay moi test C roi tests/test_cli.sh.
+test: $(SIM) $(TEST_BINS)
 	@fail=0; \
 	for t in $(TEST_BINS); do \
 	  ./$$t || { echo "THAT BAI: $$t"; fail=1; }; \
 	done; \
+	sh tests/test_cli.sh ./$(SIM) || { echo "THAT BAI: tests/test_cli.sh"; fail=1; }; \
 	if [ $$fail -eq 0 ]; then echo "TAT CA TEST DEU QUA"; else exit 1; fi
 
 clean:

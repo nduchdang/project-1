@@ -6,9 +6,15 @@ Bản này có thêm bộ đếm load / compute / store, số phép toán, số 
 và packet/hop. Mọi kích thước phần cứng và chiến lược đếm đều chỉnh được
 bằng config.
 
-Trạng thái hiện tại (T06): phần hạ tầng đã xong và có test, gồm config,
-profiler, CSRAM, scheduler, lưới core và output bus. Các khối xử lý chính
-vẫn là stub, trả `RANC_ERR_NOT_IMPLEMENTED` (xem `src/stubs.c`).
+Trạng thái hiện tại:
+
+- **T06**: phần hạ tầng đã xong và có test, gồm config, profiler, CSRAM,
+  scheduler, lưới core và output bus.
+- **T08**: nạp model `input.json` (định dạng RANC gốc) và `model_meta.json`.
+- **T11**: ánh xạ ảnh MNIST 784 pixel thành packet đầu vào cho config 1.
+
+Các khối xử lý còn lại vẫn là stub, trả `RANC_ERR_NOT_IMPLEMENTED`
+(xem `src/stubs.c`).
 
 ## Build và test
 
@@ -16,7 +22,8 @@ Cần `gcc` (C11) và GNU `make`.
 
 ```sh
 make            # -> build/ranc_sim
-make test       # chạy mọi tests/test_*.c; qua hết thì in "TAT CA TEST DEU QUA"
+make test       # build ranc_sim, chạy mọi tests/test_*.c và tests/test_cli.sh;
+                #   qua hết thì in "TAT CA TEST DEU QUA"
 make clean
 
 # kiểm tra bộ nhớ (cần gcc/clang có ASan/UBSan, ví dụ trên Linux)
@@ -43,13 +50,12 @@ Thư viện ngoài duy nhất là cJSON v1.7.18 (`third_party/cjson`, giấy ph�
 Ví dụ:
 
 ```text
-$ ./build/ranc_sim --set sram_capacity_bytes=4096
+$ ./build/ranc_sim
 ranc_sim: cau hinh configs/default.json
   luoi core       : 4 x 3 (12 core)
   core            : 256 axon, 256 neuron, 4 trong so, 9 bit, T = 16
   dong CSRAM      : 368 bit (46.000 byte)
-  dung luong SRAM : 4096 byte -> so dong SRAM = 89
-  (chu y: SRAM chi chua 89 / 256 neuron)
+  dung luong SRAM : 11776 byte -> so dong SRAM = 256
   chien luoc      : row_scan=all axon_scan=all writeback=full_row skip_idle_cores=0
   mo phong        : 16 tick, ket qua -> build/out
 model_json_load: bo qua (khong co --model, luoi rong)
@@ -64,6 +70,34 @@ Mã thoát:
 | 1 | lỗi cấu hình, khởi tạo hoặc mô phỏng |
 | 2 | sai tham số dòng lệnh |
 | 3 | chạy tới một hàm chưa cài đặt (`not implemented`) |
+
+Thí nghiệm với SRAM nhỏ hơn thì dùng `--set`. Chương trình chỉ **cảnh báo**,
+không coi đây là lỗi:
+
+```text
+$ ./build/ranc_sim --set sram_capacity_bytes=4096
+  ...
+  dung luong SRAM : 4096 byte -> so dong SRAM = 89
+canh bao: SRAM 4096 byte chi chua 89 dong (368 bit/dong) < num_neurons = 256;
+          model dung qua 89 neuron/core se bi tu choi khi nap
+```
+
+Lỗi thật chỉ xảy ra khi nạp một model có core dùng nhiều neuron hơn số dòng
+SRAM: `model_json_load` khi đó trả `RANC_ERR_CAPACITY`.
+
+Nạp model:
+
+```text
+$ ./build/ranc_sim --model fixtures/two_core.json
+  ...
+model_json_load: ok (2 core, 4 packet trong 3 tick, output bus (0,2) x 2)
+sim_run: not implemented
+
+$ ./build/ranc_sim --model fixtures/bad_range.json
+  ...
+loi: model_json_load that bai: out of range (ma -2)
+     core (0,0) neuron 0: gia tri vuot do rong 9 bit (co dau: [-256, 255])
+```
 
 ## Cấu hình (`configs/default.json`)
 
@@ -80,7 +114,7 @@ Khóa lạ hoặc giá trị sai thì báo lỗi, và cấu hình giữ nguyên 
 | `neuron_reset_type` | 1 | 0: `V < th_neg`, 1: `V <= th_neg` |
 | `*_trace_verbosity` | 0 | giữ lại cho giống config gốc |
 | `bits` | 9 | độ rộng các trường số |
-| `sram_capacity_bytes` | 4096 | dung lượng CSRAM mỗi core |
+| `sram_capacity_bytes` | 11776 | dung lượng CSRAM mỗi core (256 dòng × 46 byte) |
 | `row_scan` | `all` | `all` \| `used`: quét mọi dòng hay chỉ dòng có neuron |
 | `axon_scan` | `all` | `all` \| `active`: AND cả A axon hay chỉ axon có spike |
 | `writeback` | `full_row` | `full_row` \| `potential`: ghi lại cả dòng hay chỉ trường v |
@@ -95,6 +129,7 @@ bit, mặc định là 368 bit = 46 byte. Số dòng vừa SRAM là `floor(cap*8
 | Dung lượng | Số dòng |
 | --- | --- |
 | 4 KB | 89 |
+| 11776 byte (mặc định) | 256 |
 | 16 KB | 356 |
 | 64 KB | 1424 |
 
@@ -115,6 +150,27 @@ Profiler đếm 10 loại sự kiện: `SRAM_READ`, `SRAM_WRITE`, `SCHED_READ`,
   `sched_read_current/clear_current/write`, `neuron_block_run`, `noc_send`.
   Riêng `core_sram_row_mut` dùng khi nạp model và không bị đếm.
 
+## Cách đếm
+
+Mọi số đếm đều tính bằng **bit**. Chỉ khi xuất CSV mới đổi sang byte, bằng
+`bits_to_bytes(bits) = bits / 8`, ghi 3 chữ số thập phân nên luôn chính xác.
+
+| Sự kiện | Hàm gọi | count | bits mỗi lần |
+| --- | --- | --- | --- |
+| `SRAM_READ` | `core_sram_read` | 1 | `row_bits` (368) |
+| `SRAM_WRITE` | `core_sram_write` | 1 | `row_bits` (368) |
+| `SCHED_READ` | `sched_read_current` | 1 | A (256) |
+| `SCHED_WRITE` | `sched_write` | 1 | **1** (chỉ đặt 1 bit) |
+| `SCHED_CLEAR` | `sched_clear_current` | 1 | A (256) |
+| `OP_AND`, `OP_ADD` | `neuron_block_run` (`prof_ops`) | số phép | số phép × độ rộng mỗi phép |
+| `PKT_SEND`, `PKT_HOP`, `PKT_DELIVER` | `noc_send` | 1 | (T22) |
+
+Những thứ **không** được đếm:
+
+- `sched_write` trả `SCHED_DROP_CURRENT` hoặc `SCHED_DROP_DUP`;
+- mọi lời gọi lỗi (trả mã âm);
+- nạp model (`core_sram_row_mut`) và khởi tạo dòng mặc định.
+
 ## Scheduler
 
 Scheduler là một vòng `T` word, mỗi word `A` bit. Biến `curr` bắt đầu ở `T-1`,
@@ -128,6 +184,70 @@ tick t+1+d. Các trường hợp đặc biệt:
 
 Cả hai trường hợp trên đều không được đếm.
 
+## Model (`input.json`, T08)
+
+Định dạng giống hệt file `input.json` mà RANC gốc sinh ra
+(`rancutils.serialization.save`):
+
+```text
+{
+  "packets":    [ [ {"destination_core": [x, y], "destination_axon": a, "destination_tick": d}, ... ],
+                  ... ],
+  "output_bus": { "coordinates": [x, y], "num_outputs": n },
+  "cores": [ { "coordinates": [x, y],
+               "axons": [loai axon 0..W-1, ...],
+               "connections": [[0/1 theo axon], ...],
+               "neurons": [ { "current_potential", "reset_potential", "weights": [...],
+                              "leak", "positive_threshold", "negative_threshold",
+                              "reset_mode", "destination_core_offset": [dx, dy],
+                              "destination_axon", "destination_tick" }, ... ] } ]
+}
+```
+
+- `packets[k]` được bơm vào ở tick k (`packets[0]` trước tick 1). Packet đầu vào
+  dùng tọa độ tuyệt đối, còn neuron dùng offset tương đối.
+- Mảng ngắn hơn (`connections`, một hàng connection, `axons`, `weights`) thì
+  phần thiếu là 0.
+- Dòng CSRAM không dùng và mọi ô không có trong JSON là **dòng mặc định**:
+  `th_pos = 1`, không có connection, nên không bao giờ bắn.
+- Ô output bus không chạy như core. Neuron gửi tới ô đó phải có
+  `destination_axon < num_outputs`.
+- Model được ghi vào CSRAM bằng `core_sram_row_mut`, nên **không được đếm**.
+
+Các kiểm tra khi nạp (lỗi thì trả mã âm, còn lưới và model giữ nguyên):
+
+| Kiểm tra | Mã lỗi |
+| --- | --- |
+| thiếu khóa, sai kiểu, số không nguyên | `RANC_ERR_ARG` |
+| `neurons`/`connections` > N, hàng connection hoặc `axons` > A, `weights` > W | `RANC_ERR_RANGE` |
+| tọa độ core / output bus / đích neuron / đích packet ngoài lưới | `RANC_ERR_RANGE` |
+| giá trị vượt `bits` bit (có dấu), `reset_mode` ∉ {0,1}, tick ≥ T, axon ≥ A | `RANC_ERR_RANGE` |
+| core trùng tọa độ, core đè lên ô output bus | `RANC_ERR_ARG` |
+| số neuron của một core > số dòng SRAM | `RANC_ERR_CAPACITY` |
+
+Thông báo chi tiết nằm trong `model.error`, ví dụ
+`core (0,0) neuron 1: destination_tick = 16 ngoai [0, 16)`.
+
+`model_meta.json` mô tả cách đưa ảnh vào và cách gom kết quả:
+
+```json
+{ "input_slices": [[0, 256], [176, 432], [352, 608], [528, 784]],
+  "num_classes": 10, "pooling_step": 10 }
+```
+
+## Ánh xạ ảnh MNIST (T11)
+
+`input_map_image` / `input_map_images` làm giống `create_packets` của RANC gốc:
+
+- lát cắt j (`[176j, 176j+256)` trong config 1) đi vào core `(j, 0)`;
+- pixel `start + i` đi vào axon i;
+- pixel ≥ 128 (tức `round(pixel/255) == 1`) sinh một packet có
+  `destination_tick = 0`;
+- ảnh k được bơm ở tick k, nên chạy N ảnh cần `--ticks N+2`.
+
+Pixel 176..255 nằm trong cả core 0 và core 1, và pixel 783 đi vào core 3,
+axon 255.
+
 ## Module và phân công
 
 | Module | File | Trạng thái | Task | Phụ trách |
@@ -136,10 +256,13 @@ Cả hai trường hợp trên đều không được đếm.
 | Config | `ranc_config.h/.c`, `configs/default.json` | xong | T06 | B |
 | Profiler | `profiler.h/.c` | xong (khung) | T06, T28/T35 | B |
 | CSRAM | `core_sram.h/.c` | xong | T06 | B |
+| Mã hóa dòng CSRAM | `csram_row.h/.c` | xong | T08 | B (A dùng trong neuron block) |
 | Scheduler | `scheduler.h/.c` | xong | T06 | B |
 | Core + lưới | `core.h/.c`, `grid.h/.c` | xong | T06 | B |
 | Output bus | `output_bus.h/.c` | xong | T06 | A (output/pooling) |
-| Nạp model | `model.h` → `model_json_load` | stub | T08/T11 | B |
+| Nạp model + meta | `model_json.h/.c` | xong | T08 | B |
+| Ánh xạ ảnh → packet | `input_map.h/.c` | xong | T11 | B |
+| Tiện ích JSON | `json_util.h/.c` | xong | T08 | B |
 | Neuron block | `neuron_block.h` → `neuron_block_run` | stub | T13 | A |
 | Core controller | `core_controller.h` → `core_controller_tick` | stub | T19 | B |
 | Router / NoC (XY) | `noc.h` → `noc_send` | stub | T22 | B |
@@ -161,8 +284,9 @@ ghi rõ trong mô tả PR.
 ```text
 include/              header công khai (hợp đồng giữa các module)
 src/                  mã nguồn; stubs.c chứa các hàm chưa làm
-tests/                test_*.c (mỗi file một chương trình), test_util.h (CHECK, CHECK_EQ, RUN)
+tests/                test_*.c (mỗi file một chương trình), test_util.h (CHECK, CHECK_EQ, RUN),
+                      test_cli.sh (chạy build/ranc_sim)
 configs/              default.json
-fixtures/             dữ liệu cho test
+fixtures/             dữ liệu cho test: two_core.json, model_meta.json, bad_*.json
 third_party/cjson/    cJSON v1.7.18
 ```

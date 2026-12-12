@@ -1,6 +1,7 @@
 #include "core_controller.h"
+#include "csram_row.h"
 #include "grid.h"
-#include "model.h"
+#include "model_json.h"
 #include "neuron_block.h"
 #include "noc.h"
 #include "output_bus.h"
@@ -60,8 +61,40 @@ static void test_default_grid_mnist(void)
     CHECK_EQ(grid_index(&g, 0, 1), 4);
     CHECK_EQ(grid_index(&g, 0, 2), 8);
     CHECK_EQ(grid_index(&g, 3, 2), 11);
-    CHECK_EQ(g.cores[11].sram.num_rows, 89);
+    CHECK_EQ(g.cores[11].sram.num_rows, 256);
     grid_free(&g);
+}
+
+/* Core rong: moi dong = dong mac dinh (th_pos = 1), khoi tao khong dem. */
+static void test_default_rows(void)
+{
+    ranc_config cfg;
+    ranc_grid g;
+    profiler_t p;
+    csram_row_t r;
+    uint32_t c, row;
+    int ok = 1, ev;
+    ranc_config_default(&cfg);
+    CHECK_EQ(prof_init(&p, 12), RANC_OK);
+    CHECK_EQ(grid_init(&g, &cfg, &p), RANC_OK);
+    for (c = 0; c < grid_num_cores(&g); c++) {
+        ranc_core *core = &g.cores[c];
+        CHECK_EQ(core->num_axons, 256);
+        CHECK_EQ(core->num_neurons_used, 0);
+        CHECK_EQ(core->is_output_bus, 0);
+        for (row = 0; row < core->sram.num_rows; row++) {
+            csram_row_decode(&cfg, core_sram_row_mut(&core->sram, row), &r);
+            if (r.th_pos != 1 || r.v != 0 || r.conn[0] != 0) {
+                ok = 0;
+            }
+        }
+    }
+    CHECK(ok);
+    for (ev = 0; ev < PROF_NUM_EVENTS; ev++) {
+        CHECK_EQ(prof_total_count(&p, (prof_ev)ev), 0);
+    }
+    grid_free(&g);
+    prof_free(&p);
 }
 
 static void test_grid_errors(void)
@@ -126,8 +159,6 @@ static void stubs_link_and_report(void)
     CHECK_EQ(grid_init(&g, &cfg, NULL), RANC_OK);
     output_bus_init(&bus);
 
-    CHECK_EQ(model_json_load(&g, &cfg, "fixtures/tiny_input.json"),
-             RANC_ERR_NOT_IMPLEMENTED);
     CHECK_EQ(neuron_block_run(&g.cores[0], &cfg, 0, axons, &fired),
              RANC_ERR_NOT_IMPLEMENTED);
     CHECK_EQ(core_controller_tick(&g, &g.cores[0], &cfg, 1, &bus),
@@ -147,6 +178,7 @@ int main(void)
     printf("test_grid\n");
     RUN(test_indexing);
     RUN(test_default_grid_mnist);
+    RUN(test_default_rows);
     RUN(test_grid_errors);
     RUN(test_output_bus);
     RUN(stubs_link_and_report);
