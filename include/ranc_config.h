@@ -75,4 +75,12 @@ uint32_t ranc_ceil_log2(uint32_t x);
  * A + bits*(5+W) + 1 + 2*bits + log2(A) + log2(T). Mac dinh = 368. */
 uint32_t csram_row_bits(const ranc_config *cfg);
 
+/* So dong CSRAM vua dung luong: floor(sram_capacity_bytes * 8 / row_bits). */
+uint32_t ranc_config_sram_rows(const ranc_config *cfg);
+
+/* 1 neu SRAM chua du num_neurons dong, 0 neu khong.
+ * validate() KHONG coi day la loi (de quet dung luong nho bang --set);
+ * loi that chi bao khi model dung nhieu neuron hon so dong (model_json_load). */
+int ranc_config_sram_fits(const ranc_config *cfg);
+
 #endif

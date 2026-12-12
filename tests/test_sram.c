@@ -5,12 +5,25 @@
 
 #include <string.h>
 
+/* Mac dinh: 11776 byte = 256 dong x 46 byte, du cho 256 neuron. */
+static void test_rows_default(void)
+{
+    ranc_config cfg;
+    core_sram s;
+    ranc_config_default(&cfg);
+    CHECK_EQ(cfg.sram_capacity_bytes, 11776);
+    CHECK_EQ(core_sram_max_rows(&cfg), 256);
+    CHECK_EQ(core_sram_init(&s, &cfg, NULL, 0), RANC_OK);
+    CHECK_EQ(s.num_rows, 256);
+    core_sram_free(&s);
+}
+
 static void test_rows_4kb(void)
 {
     ranc_config cfg;
     core_sram s;
     ranc_config_default(&cfg);
-    CHECK_EQ(cfg.sram_capacity_bytes, 4096);
+    cfg.sram_capacity_bytes = 4096;
     CHECK_EQ(core_sram_max_rows(&cfg), 89); /* floor(4096*8/368) */
     CHECK_EQ(core_sram_init(&s, &cfg, NULL, 0), RANC_OK);
     CHECK_EQ(s.num_rows, 89);
@@ -73,6 +86,7 @@ static void test_read_write_counted(void)
     uint64_t *raw;
 
     ranc_config_default(&cfg);
+    cfg.sram_capacity_bytes = 4096; /* 89 dong: dong 88 la dong cuoi */
     CHECK_EQ(prof_init(&p, 1), RANC_OK);
     CHECK_EQ(core_sram_init(&s, &cfg, &p, 0), RANC_OK);
 
@@ -113,6 +127,7 @@ static void test_read_write_counted(void)
 int main(void)
 {
     printf("test_sram\n");
+    RUN(test_rows_default);
     RUN(test_rows_4kb);
     RUN(test_too_small);
     RUN(test_capacity_sweep);

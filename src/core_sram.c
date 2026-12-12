@@ -7,11 +7,7 @@
 
 uint32_t core_sram_max_rows(const ranc_config *cfg)
 {
-    uint32_t row_bits = csram_row_bits(cfg);
-    if (row_bits == 0) {
-        return 0;
-    }
-    return (uint32_t)(((uint64_t)cfg->sram_capacity_bytes * 8u) / row_bits);
+    return ranc_config_sram_rows(cfg);
 }
 
 int core_sram_init(core_sram *s, const ranc_config *cfg, profiler_t *prof,

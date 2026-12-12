@@ -125,6 +125,31 @@ static void test_validate(void)
     CHECK_EQ(ranc_config_validate(NULL), RANC_ERR_ARG);
 }
 
+/* SRAM khong du num_neurons dong: chi canh bao, validate van OK. */
+static void test_sram_fits(void)
+{
+    ranc_config cfg;
+    ranc_config_default(&cfg);
+    CHECK_EQ(ranc_config_sram_rows(&cfg), 256);
+    CHECK_EQ(ranc_config_sram_fits(&cfg), 1);          /* 256 <= 256 */
+
+    cfg.sram_capacity_bytes = 4096;                     /* 89 dong */
+    CHECK_EQ(ranc_config_sram_rows(&cfg), 89);
+    CHECK_EQ(ranc_config_sram_fits(&cfg), 0);           /* 256 > 89 */
+    CHECK_EQ(ranc_config_validate(&cfg), RANC_OK);      /* khong phai loi */
+
+    cfg.num_neurons = 89;
+    CHECK_EQ(ranc_config_sram_fits(&cfg), 1);
+    cfg.num_neurons = 90;
+    CHECK_EQ(ranc_config_sram_fits(&cfg), 0);
+
+    ranc_config_default(&cfg);
+    cfg.bits = 10;                                      /* 379 bit/dong -> 248 */
+    CHECK_EQ(ranc_config_sram_rows(&cfg), 248);
+    CHECK_EQ(ranc_config_sram_fits(&cfg), 0);
+    CHECK_EQ(ranc_config_sram_fits(NULL), 0);
+}
+
 static void test_names(void)
 {
     CHECK(strcmp(ranc_row_scan_name(RANC_ROW_SCAN_ALL), "all") == 0);
@@ -152,6 +177,7 @@ int main(void)
     RUN(test_load_errors_keep_state);
     RUN(test_set_kv);
     RUN(test_validate);
+    RUN(test_sram_fits);
     RUN(test_names);
     RUN(test_ceil_log2);
     return TEST_RESULT();

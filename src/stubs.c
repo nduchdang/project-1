@@ -1,19 +1,10 @@
 /* Cac ham chua cai dat. Moi ham chi tra RANC_ERR_NOT_IMPLEMENTED;
  * nguoi phu trach module thay the bang file .c rieng va xoa ham o day. */
 #include "core_controller.h"
-#include "model.h"
 #include "neuron_block.h"
 #include "noc.h"
 #include "ranc_status.h"
 #include "sim.h"
-
-int model_json_load(ranc_grid *g, const ranc_config *cfg, const char *path)
-{
-    (void)g;
-    (void)cfg;
-    (void)path;
-    return RANC_ERR_NOT_IMPLEMENTED;
-}
 
 int neuron_block_run(ranc_core *c, const ranc_config *cfg, uint32_t row,
                      const uint64_t *axon_spikes, int *fired)

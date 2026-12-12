@@ -23,4 +23,26 @@ static inline void bitvec_set(uint64_t *v, size_t i, int value)
     }
 }
 
+/* Doc 'width' bit (<= 32) bat dau tu bit 'off'. */
+static inline uint32_t bitvec_get_bits(const uint64_t *v, size_t off,
+                                       uint32_t width)
+{
+    uint32_t r = 0;
+    uint32_t k;
+    for (k = 0; k < width; k++) {
+        r |= (uint32_t)bitvec_get(v, off + k) << k;
+    }
+    return r;
+}
+
+/* Ghi 'width' bit thap (<= 32) cua 'value' vao vi tri bat dau tu bit 'off'. */
+static inline void bitvec_put_bits(uint64_t *v, size_t off, uint32_t width,
+                                   uint32_t value)
+{
+    uint32_t k;
+    for (k = 0; k < width; k++) {
+        bitvec_set(v, off + k, (int)((value >> k) & 1u));
+    }
+}
+
 #endif

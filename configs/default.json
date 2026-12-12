@@ -11,7 +11,7 @@
     "neuron_reset_type": 1,
 
     "bits": 9,
-    "sram_capacity_bytes": 4096,
+    "sram_capacity_bytes": 11776,
     "row_scan": "all",
     "axon_scan": "all",
     "writeback": "full_row",

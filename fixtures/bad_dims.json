@@ -1,0 +1,19 @@
+{
+    "packets": [],
+    "output_bus": {"coordinates": [0, 2], "num_outputs": 2},
+    "cores": [
+        {
+            "coordinates": [0, 0], "axons": [0, 1, 0, 1],
+            "connections": [[1, 0, 1, 0, 1]],
+            "neurons": [
+                {
+                    "current_potential": 0, "reset_potential": 0,
+                    "weights": [1], "leak": 0,
+                    "positive_threshold": 1, "negative_threshold": 0,
+                    "reset_mode": 0, "destination_core_offset": [0, 1],
+                    "destination_axon": 0, "destination_tick": 0
+                }
+            ]
+        }
+    ]
+}

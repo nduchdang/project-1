@@ -1,6 +1,8 @@
 #include "ranc_config.h"
+#include "csram_row.h"
 #include "ranc_status.h"
 #include "cJSON.h"
+#include "json_util.h"
 
 #include <errno.h>
 #include <inttypes.h>
@@ -127,7 +129,7 @@ void ranc_config_default(ranc_config *cfg)
     cfg->scheduler_trace_verbosity = 0;
     cfg->neuron_reset_type = 1;
     cfg->bits = 9;
-    cfg->sram_capacity_bytes = 4096;
+    cfg->sram_capacity_bytes = 11776; /* 256 dong x 46 byte */
     cfg->row_scan = RANC_ROW_SCAN_ALL;
     cfg->axon_scan = RANC_AXON_SCAN_ALL;
     cfg->writeback = RANC_WRITEBACK_FULL_ROW;
@@ -232,34 +234,6 @@ int ranc_config_set_kv(ranc_config *cfg, const char *kv)
 
 /* ---- JSON ---- */
 
-static char *read_file(const char *path)
-{
-    FILE *fp = fopen(path, "rb");
-    char *buf;
-    long size;
-    if (fp == NULL) {
-        return NULL;
-    }
-    if (fseek(fp, 0, SEEK_END) != 0 || (size = ftell(fp)) < 0 ||
-        fseek(fp, 0, SEEK_SET) != 0) {
-        fclose(fp);
-        return NULL;
-    }
-    buf = (char *)malloc((size_t)size + 1u);
-    if (buf == NULL) {
-        fclose(fp);
-        return NULL;
-    }
-    if (fread(buf, 1, (size_t)size, fp) != (size_t)size) {
-        free(buf);
-        fclose(fp);
-        return NULL;
-    }
-    buf[size] = '\0';
-    fclose(fp);
-    return buf;
-}
-
 static int apply_json_item(ranc_config *cfg, const cJSON *item)
 {
     const field_desc *f = find_field(item->string);
@@ -297,7 +271,6 @@ static int apply_json_item(ranc_config *cfg, const cJSON *item)
 int ranc_config_load_json(ranc_config *cfg, const char *path)
 {
     ranc_config tmp;
-    char *text;
     cJSON *root;
     const cJSON *item;
     int rc = RANC_OK;
@@ -305,13 +278,11 @@ int ranc_config_load_json(ranc_config *cfg, const char *path)
     if (cfg == NULL || path == NULL) {
         return RANC_ERR_ARG;
     }
-    text = read_file(path);
-    if (text == NULL) {
-        return RANC_ERR_IO;
+    root = json_load_file(path, &rc);
+    if (root == NULL) {
+        return rc;
     }
-    root = cJSON_Parse(text);
-    free(text);
-    if (root == NULL || !cJSON_IsObject(root)) {
+    if (!cJSON_IsObject(root)) {
         cJSON_Delete(root);
         return RANC_ERR_ARG;
     }
@@ -345,6 +316,9 @@ int ranc_config_validate(const ranc_config *cfg)
         return RANC_ERR_RANGE;
     }
     if (cfg->max_tick_offset < 2) {
+        return RANC_ERR_RANGE;
+    }
+    if (cfg->num_axons > RANC_MAX_AXONS || cfg->num_weights > RANC_MAX_WEIGHTS) {
         return RANC_ERR_RANGE;
     }
     if ((uint64_t)cfg->num_cores_x * cfg->num_cores_y > 0xFFFFFFFFull) {
@@ -386,6 +360,20 @@ uint32_t ranc_ceil_log2(uint32_t x)
         n++;
     }
     return n;
+}
+
+uint32_t ranc_config_sram_rows(const ranc_config *cfg)
+{
+    uint32_t row_bits = csram_row_bits(cfg);
+    if (row_bits == 0) {
+        return 0;
+    }
+    return (uint32_t)(((uint64_t)cfg->sram_capacity_bytes * 8u) / row_bits);
+}
+
+int ranc_config_sram_fits(const ranc_config *cfg)
+{
+    return cfg != NULL && cfg->num_neurons <= ranc_config_sram_rows(cfg);
 }
 
 uint32_t csram_row_bits(const ranc_config *cfg)

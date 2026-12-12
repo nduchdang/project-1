@@ -1,6 +1,6 @@
 #include "core_sram.h"
 #include "grid.h"
-#include "model.h"
+#include "model_json.h"
 #include "profiler.h"
 #include "ranc_config.h"
 #include "ranc_status.h"
@@ -71,6 +71,7 @@ int main(int argc, char **argv)
     ranc_config cfg;
     profiler_t prof;
     ranc_grid grid;
+    ranc_model model;
     uint32_t row_bits, rows;
     int i, rc, ok = 1, not_impl = 0;
 
@@ -150,9 +151,11 @@ int main(int argc, char **argv)
            row_bits, bits_to_bytes(row_bits));
     printf("  dung luong SRAM : %" PRIu32 " byte -> so dong SRAM = %" PRIu32 "\n",
            cfg.sram_capacity_bytes, rows);
-    if (rows < cfg.num_neurons) {
-        printf("  (chu y: SRAM chi chua %" PRIu32 " / %" PRIu32 " neuron)\n",
-               rows, cfg.num_neurons);
+    if (!ranc_config_sram_fits(&cfg)) {
+        printf("canh bao: SRAM %" PRIu32 " byte chi chua %" PRIu32
+               " dong (%" PRIu32 " bit/dong) < num_neurons = %" PRIu32 ";\n"
+               "          model dung qua %" PRIu32 " neuron/core se bi tu choi khi nap\n",
+               cfg.sram_capacity_bytes, rows, row_bits, cfg.num_neurons, rows);
     }
     printf("  chien luoc      : row_scan=%s axon_scan=%s writeback=%s"
            " skip_idle_cores=%" PRIu32 "\n",
@@ -175,9 +178,19 @@ int main(int argc, char **argv)
     }
 
     /* 3. Nap mo hinh (neu co) va chay mo phong */
+    model_init(&model);
     if (model_path != NULL) {
-        ok = report("model_json_load", model_json_load(&grid, &cfg, model_path),
-                    &not_impl);
+        rc = model_json_load(&model, &grid, &cfg, model_path);
+        if (rc == RANC_OK) {
+            printf("model_json_load: ok (%" PRIu32 " core, %" PRIu64 " packet trong %"
+                   PRIu32 " tick, output bus (%" PRIu32 ",%" PRIu32 ") x %" PRIu32 ")\n",
+                   model.num_cores, model_num_packets(&model), model.num_ticks,
+                   model.out_x, model.out_y, model.num_outputs);
+        } else {
+            fprintf(stderr, "loi: model_json_load that bai: %s (ma %d)\n     %s\n",
+                    ranc_status_str(rc), rc, model.error);
+            ok = 0;
+        }
     } else {
         printf("model_json_load: bo qua (khong co --model, luoi rong)\n");
     }
@@ -187,6 +200,7 @@ int main(int argc, char **argv)
     }
     fflush(stdout);
 
+    model_free(&model);
     grid_free(&grid);
     prof_free(&prof);
     if (!ok) {
