@@ -1,0 +1,8 @@
+{
+    "num_axons": 64,
+    "bits": 8,
+    "num_cores_x": 3,
+    "num_cores_y": 2,
+    "axon_scan": "active",
+    "skip_idle_cores": true
+}
