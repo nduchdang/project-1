@@ -1,1 +1,12 @@
+# Compiled files
+*.o
+*.exe
+
+# Build directories
 build/
+
+# MNIST dataset
+data/mnist/
+# MNIST files in project root
+*-images-idx3-ubyte
+*-labels-idx1-ubyte
