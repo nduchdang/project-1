@@ -694,7 +694,5 @@ int main(void)
     RUN(test_compute_null_arguments);
     RUN(test_compute_get_stats_null);
 
-    TEST_RESULT();
-
-    return 0;
+    return TEST_RESULT();
 }
