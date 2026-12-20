@@ -24,11 +24,26 @@
 
 int sim_make_dir(const char *path)
 {
+    char buf[1024];
+    size_t i, n;
     if (path == NULL || path[0] == '\0') {
         return RANC_ERR_ARG;
     }
-    if (SIM_MKDIR(path) != 0 && errno != EEXIST) {
-        return RANC_ERR_IO;
+    n = strlen(path);
+    if (n >= sizeof(buf)) {
+        return RANC_ERR_ARG;
+    }
+    memcpy(buf, path, n + 1);
+    /* Tao tung cap (giong mkdir -p); bo qua cap dau ("/" hoac "C:"). */
+    for (i = 1; i <= n; i++) {
+        if (buf[i] == '/' || buf[i] == '\\' || buf[i] == '\0') {
+            char c = buf[i];
+            buf[i] = '\0';
+            if (buf[i - 1] != ':' && SIM_MKDIR(buf) != 0 && errno != EEXIST) {
+                return RANC_ERR_IO;
+            }
+            buf[i] = c;
+        }
     }
     return RANC_OK;
 }

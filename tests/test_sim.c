@@ -236,6 +236,11 @@ static void test_sim_run_files(void)
     CHECK(txt != NULL && strncmp(txt, "event,count,bits,bytes", 22) == 0);
     free(txt);
     CHECK_EQ(sim_run(&g, &cfg, &prof, &m, 1, NULL), RANC_ERR_ARG);
+    /* thu muc long nhieu cap duoc tao tu dong */
+    CHECK_EQ(sim_run(&g, &cfg, &prof, &m, 2, "build/test_sim_dir/a/b"), RANC_OK);
+    txt = read_all("build/test_sim_dir/a/b/output.txt", &len);
+    CHECK(txt != NULL);
+    free(txt);
     model_free(&m);
     grid_free(&g);
     prof_free(&prof);

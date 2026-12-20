@@ -36,14 +36,14 @@ int sim_run_fp(ranc_grid *g, const ranc_config *cfg, profiler_t *prof,
                const ranc_model *model, uint64_t ticks, FILE *out_fp);
 
 /* Nhu sim_run_fp, ghi ket qua vao thu muc out_dir (tao neu chua co):
- *   out_dir/output.txt   dong output moi tick;
+ *   out_dir/output.txt   dong output moi tick (tao ca thu muc cha);
  *   out_dir/summary.csv  tong cac su kien (neu prof != NULL).
  * events.csv do nguoi goi mo bang prof_open_events (truoc khi goi ham nay)
  * vi file nay rat lon. */
 int sim_run(ranc_grid *g, const ranc_config *cfg, profiler_t *prof,
             const ranc_model *model, uint64_t ticks, const char *out_dir);
 
-/* Tao thu muc (mot cap); da ton tai thi van OK. */
+/* Tao thu muc, ke ca cac thu muc cha (nhu mkdir -p); da ton tai thi OK. */
 int sim_make_dir(const char *path);
 
 /* Ghep "dir/name" vao buf (cap byte). RANC_ERR_ARG neu khong vua. */
