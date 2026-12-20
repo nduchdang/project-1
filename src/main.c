@@ -1,5 +1,6 @@
 #include "core_sram.h"
 #include "grid.h"
+#include "input_map.h"
 #include "model_json.h"
 #include "profiler.h"
 #include "ranc_config.h"
@@ -32,6 +33,13 @@ static void usage(const char *prog)
             "  --out <thu muc>    thu muc ket qua (mac dinh %s):\n"
             "                     output.txt, summary.csv, events.csv\n"
             "  --no-events        khong ghi events.csv (file rat lon)\n"
+            "  --mnist <file>     file IDX anh MNIST: anh k -> packet o tick k\n"
+            "                     (anh xa config 1; ket qua anh k o dong k+3\n"
+            "                     cua output.txt)\n"
+            "  --first <k>        bat dau tu anh thu k (mac dinh 0)\n"
+            "  --images <n>       so anh (mac dinh 1); khong co --ticks thi\n"
+            "                     ticks = n + 2\n"
+            "  --meta <file>      model_meta.json (mac dinh: meta config 1)\n"
             "  --help             in huong dan nay\n",
             prog, DEFAULT_CONFIG, DEFAULT_TICKS, DEFAULT_OUT);
 }
@@ -62,6 +70,43 @@ static int report(const char *step, int rc, int *not_impl)
     return 0;
 }
 
+/* Them packet cua cac anh MNIST vao model (anh k -> tick k). */
+static int load_mnist(ranc_model *model, const ranc_config *cfg,
+                      const char *path, const char *meta_path,
+                      uint32_t first, uint32_t count)
+{
+    ranc_model_meta meta;
+    uint8_t *px = NULL;
+    uint32_t num_px = 0;
+    int rc;
+
+    model_meta_config1(&meta);
+    if (meta_path != NULL) {
+        rc = model_meta_load(&meta, meta_path);
+        if (rc != RANC_OK) {
+            fprintf(stderr, "loi: khong doc duoc meta '%s': %s\n", meta_path,
+                    ranc_status_str(rc));
+            return 0;
+        }
+    }
+    rc = input_map_load_idx(path, first, count, &px, &num_px);
+    if (rc != RANC_OK) {
+        fprintf(stderr, "loi: khong doc duoc anh MNIST '%s' (anh %u..%u): %s\n",
+                path, (unsigned)first, (unsigned)(first + count - 1u),
+                ranc_status_str(rc));
+        return 0;
+    }
+    rc = input_map_images(model, &meta, cfg, px, num_px, count, 0);
+    free(px);
+    if (rc != RANC_OK) {
+        fprintf(stderr, "loi: anh xa anh -> packet: %s\n", ranc_status_str(rc));
+        return 0;
+    }
+    printf("mnist: %u anh (tu anh %u) -> %" PRIu64 " packet\n",
+           (unsigned)count, (unsigned)first, model_num_packets(model));
+    return 1;
+}
+
 /* In tong cac su kien sau khi mo phong. */
 static void print_totals(const profiler_t *prof, const char *out_dir)
 {
@@ -89,7 +134,10 @@ int main(int argc, char **argv)
     ranc_grid grid;
     ranc_model model;
     uint32_t row_bits, rows;
-    int i, rc, ok = 1, not_impl = 0, write_events = 1;
+    int i, rc, ok = 1, not_impl = 0, write_events = 1, ticks_given = 0;
+    const char *mnist_path = NULL;
+    const char *meta_path = NULL;
+    uint32_t mnist_first = 0, mnist_count = 1;
 
     for (i = 1; i < argc; i++) {
         const char *a = argv[i];
@@ -122,11 +170,36 @@ int main(int argc, char **argv)
                 return EXIT_ARGS;
             }
             ticks = (uint64_t)n;
+            ticks_given = 1;
         } else if (strcmp(a, "--out") == 0) {
             if (!need_value(i, argc, a)) return EXIT_ARGS;
             out_dir = argv[++i];
         } else if (strcmp(a, "--no-events") == 0) {
             write_events = 0;
+        } else if (strcmp(a, "--mnist") == 0) {
+            if (!need_value(i, argc, a)) return EXIT_ARGS;
+            mnist_path = argv[++i];
+        } else if (strcmp(a, "--meta") == 0) {
+            if (!need_value(i, argc, a)) return EXIT_ARGS;
+            meta_path = argv[++i];
+        } else if (strcmp(a, "--first") == 0 || strcmp(a, "--images") == 0) {
+            const char *v;
+            char *end = NULL;
+            unsigned long n;
+            if (!need_value(i, argc, a)) return EXIT_ARGS;
+            v = argv[++i];
+            errno = 0;
+            n = strtoul(v, &end, 10);
+            if (v[0] < '0' || v[0] > '9' || errno != 0 || *end != '\0' ||
+                n > 1000000ul) {
+                fprintf(stderr, "loi: %s '%s' khong hop le\n", a, v);
+                return EXIT_ARGS;
+            }
+            if (a[2] == 'f') {
+                mnist_first = (uint32_t)n;
+            } else {
+                mnist_count = (uint32_t)n;
+            }
         } else {
             fprintf(stderr, "loi: tuy chon khong ro '%s'\n", a);
             usage(argv[0]);
@@ -211,6 +284,14 @@ int main(int argc, char **argv)
         }
     } else {
         printf("model_json_load: bo qua (khong co --model, luoi rong)\n");
+    }
+    if (ok && mnist_path != NULL) {
+        ok = load_mnist(&model, &cfg, mnist_path, meta_path, mnist_first,
+                        mnist_count);
+        if (ok && !ticks_given) {
+            ticks = (uint64_t)mnist_count + 2u;
+            printf("mnist: khong co --ticks -> chay %" PRIu64 " tick\n", ticks);
+        }
     }
     if (ok && write_events) {
         char ev_path[1024];

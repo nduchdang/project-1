@@ -2,6 +2,8 @@
 #include "ranc_status.h"
 #include "test_util.h"
 
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* Tim packet (x, y, axon) trong tick; tra 1 neu co. */
@@ -210,6 +212,76 @@ static void test_errors_keep_model(void)
     model_free(&m);
 }
 
+#define IDX_IMG "build/test_idx_images.bin"
+#define IDX_LBL "build/test_idx_labels.bin"
+
+static void put_be32(FILE *fp, uint32_t v)
+{
+    fputc((int)(v >> 24) & 0xFF, fp);
+    fputc((int)(v >> 16) & 0xFF, fp);
+    fputc((int)(v >> 8) & 0xFF, fp);
+    fputc((int)v & 0xFF, fp);
+}
+
+/* File IDX nho: 3 anh 2 x 2, pixel = 10*k + i; 3 nhan 7, 8, 9. */
+static void test_load_idx(void)
+{
+    FILE *fp;
+    uint8_t *px = NULL;
+    uint32_t num_px = 0, i;
+    uint8_t lbl[2] = {0, 0};
+
+    fp = fopen(IDX_IMG, "wb");
+    CHECK(fp != NULL);
+    if (fp == NULL) {
+        return;
+    }
+    put_be32(fp, 2051u);
+    put_be32(fp, 3u);
+    put_be32(fp, 2u);
+    put_be32(fp, 2u);
+    for (i = 0; i < 12; i++) {
+        fputc((int)((i / 4) * 10 + i % 4), fp);
+    }
+    fclose(fp);
+    fp = fopen(IDX_LBL, "wb");
+    CHECK(fp != NULL);
+    if (fp == NULL) {
+        return;
+    }
+    put_be32(fp, 2049u);
+    put_be32(fp, 3u);
+    fputc(7, fp);
+    fputc(8, fp);
+    fputc(9, fp);
+    fclose(fp);
+
+    CHECK_EQ(input_map_load_idx(IDX_IMG, 1, 2, &px, &num_px), RANC_OK);
+    CHECK_EQ(num_px, 4);
+    if (px != NULL) {
+        CHECK_EQ(px[0], 10);
+        CHECK_EQ(px[3], 13);
+        CHECK_EQ(px[4], 20);
+        CHECK_EQ(px[7], 23);
+    }
+    free(px);
+    CHECK_EQ(input_map_load_idx_labels(IDX_LBL, 1, 2, lbl), RANC_OK);
+    CHECK_EQ(lbl[0], 8);
+    CHECK_EQ(lbl[1], 9);
+
+    /* loi */
+    px = NULL;
+    CHECK_EQ(input_map_load_idx(IDX_IMG, 2, 2, &px, &num_px), RANC_ERR_RANGE);
+    CHECK_EQ(input_map_load_idx(IDX_IMG, 0, 0, &px, &num_px), RANC_ERR_RANGE);
+    CHECK_EQ(input_map_load_idx(IDX_LBL, 0, 1, &px, &num_px), RANC_ERR_RANGE);
+    CHECK_EQ(input_map_load_idx("build/khong_co.idx", 0, 1, &px, &num_px),
+             RANC_ERR_IO);
+    CHECK_EQ(input_map_load_idx(IDX_IMG, 0, 1, NULL, &num_px), RANC_ERR_ARG);
+    CHECK(px == NULL);
+    remove(IDX_IMG);
+    remove(IDX_LBL);
+}
+
 int main(void)
 {
     printf("test_input_map\n");
@@ -220,5 +292,6 @@ int main(void)
     RUN(test_threshold);
     RUN(test_image_k_at_tick_k);
     RUN(test_errors_keep_model);
+    RUN(test_load_idx);
     return TEST_RESULT();
 }

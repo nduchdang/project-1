@@ -1,6 +1,7 @@
 #include "input_map.h"
 #include "ranc_status.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -124,4 +125,108 @@ int input_map_image(ranc_model *m, const ranc_model_meta *meta,
                     uint32_t tick)
 {
     return input_map_images(m, meta, cfg, px, num_px, 1u, tick);
+}
+
+/* So nguyen 32 bit big-endian (dinh dang IDX). */
+static int read_be32(FILE *fp, uint32_t *v)
+{
+    unsigned char b[4];
+    if (fread(b, 1, 4, fp) != 4) {
+        return 0;
+    }
+    *v = ((uint32_t)b[0] << 24) | ((uint32_t)b[1] << 16) |
+         ((uint32_t)b[2] << 8) | (uint32_t)b[3];
+    return 1;
+}
+
+/* Mo file IDX, kiem tra magic, tra so muc va kich thuoc moi muc. */
+static int idx_open(const char *path, uint32_t magic, FILE **out,
+                    uint32_t *count, uint32_t *item_size)
+{
+    FILE *fp;
+    uint32_t m = 0, rows = 0, cols = 0;
+    if (path == NULL || out == NULL) {
+        return RANC_ERR_ARG;
+    }
+    fp = fopen(path, "rb");
+    if (fp == NULL) {
+        return RANC_ERR_IO;
+    }
+    if (!read_be32(fp, &m) || m != magic || !read_be32(fp, count)) {
+        fclose(fp);
+        return RANC_ERR_RANGE;
+    }
+    *item_size = 1;
+    if (magic == 2051u) { /* anh: them so hang, so cot */
+        if (!read_be32(fp, &rows) || !read_be32(fp, &cols) ||
+            rows == 0 || cols == 0 || rows > 4096u || cols > 4096u) {
+            fclose(fp);
+            return RANC_ERR_RANGE;
+        }
+        *item_size = rows * cols;
+    }
+    *out = fp;
+    return RANC_OK;
+}
+
+static int idx_read(const char *path, uint32_t magic, uint32_t first,
+                    uint32_t n, uint8_t *buf, uint32_t *item_size)
+{
+    FILE *fp = NULL;
+    uint32_t count = 0;
+    long header = magic == 2051u ? 16L : 8L;
+    int rc = idx_open(path, magic, &fp, &count, item_size);
+    if (rc != RANC_OK) {
+        return rc;
+    }
+    if (n == 0 || first >= count || n > count - first) {
+        fclose(fp);
+        return RANC_ERR_RANGE;
+    }
+    if (buf != NULL) {
+        if (fseek(fp, header + (long)first * (long)*item_size, SEEK_SET) != 0 ||
+            fread(buf, *item_size, n, fp) != n) {
+            fclose(fp);
+            return RANC_ERR_IO;
+        }
+    }
+    fclose(fp);
+    return RANC_OK;
+}
+
+int input_map_load_idx(const char *path, uint32_t first, uint32_t n,
+                       uint8_t **px, uint32_t *num_px)
+{
+    uint32_t size = 0;
+    uint8_t *buf;
+    int rc;
+    if (px == NULL || num_px == NULL) {
+        return RANC_ERR_ARG;
+    }
+    rc = idx_read(path, 2051u, first, n, NULL, &size); /* chi kiem tra */
+    if (rc != RANC_OK) {
+        return rc;
+    }
+    buf = (uint8_t *)malloc((size_t)size * n);
+    if (buf == NULL) {
+        return RANC_ERR_CAPACITY;
+    }
+    rc = idx_read(path, 2051u, first, n, buf, &size);
+    if (rc != RANC_OK) {
+        free(buf);
+        return rc;
+    }
+    *px = buf;
+    *num_px = size;
+    return RANC_OK;
+}
+
+int input_map_load_idx_labels(const char *path, uint32_t first, uint32_t n,
+                              uint8_t *labels)
+{
+    uint32_t size = 0;
+    if (labels == NULL) {
+        return RANC_ERR_ARG;
+    }
+    return idx_read(path, 2049u, first, n, labels, &size);
 }

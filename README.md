@@ -114,7 +114,36 @@ loi: model_json_load that bai: out of range (ma -2)
      core (0,0) neuron 0: gia tri vuot do rong 9 bit (co dau: [-256, 255])
 ```
 
-## Cấu hình (`configs/default.json`)
+## Chạy ảnh MNIST (T26/T27)
+
+```sh
+# 1. Tải tập test MNIST (thư mục data/mnist bị gitignore)
+mkdir -p data/mnist && cd data/mnist
+curl -LO https://ossci-datasets.s3.amazonaws.com/mnist/t10k-images-idx3-ubyte.gz
+curl -LO https://ossci-datasets.s3.amazonaws.com/mnist/t10k-labels-idx1-ubyte.gz
+gzip -d *.gz && cd ../..
+
+# 2. Model hình dạng config 1 (4 core 256x64 -> 1 core 256x250 -> output bus 250)
+python scripts/gen_config1_model.py 1 build/config1_synth.json
+
+# 3. Chạy 3 ảnh đầu: ảnh k -> packet ở tick k, kết quả ở dòng k+3 của output.txt
+./build/ranc_sim --model build/config1_synth.json \
+                 --mnist data/mnist/t10k-images-idx3-ubyte --images 3 --out build/mnist
+```
+
+- `--mnist` ánh xạ ảnh thành packet theo config 1 (`input_map.h`): lát cắt
+  `[176j, 176j+256)` vào core `(j, 0)`, pixel ≥ 128 thì có spike.
+- `--first k`, `--images n`: chọn ảnh; không có `--ticks` thì chạy `n + 2` tick.
+- `--meta <file>`: đổi cách cắt ảnh (mặc định là meta của config 1).
+- **Lưu ý:** `gen_config1_model.py` tạo trọng số ngẫu nhiên có seed, **không
+  phải model đã huấn luyện**. Model này đủ để chạy cả đường ống và đo số phép
+  toán/load/store (các số đếm chỉ phụ thuộc kích thước và số spike). Muốn
+  đo độ chính xác thì cần model huấn luyện bằng TEA (phần của A) xuất ra
+  `input.json` cùng định dạng.
+- Đã đối chiếu: 3 ảnh đầu của tập test qua model trên cho `output.txt` giống
+  từng byte với simulator RANC gốc chạy cùng model + packet.
+
+
 
 Config được áp theo thứ tự: giá trị mặc định → file JSON → từng `--set`.
 Khóa lạ hoặc giá trị sai thì báo lỗi, và cấu hình giữ nguyên như trước.
