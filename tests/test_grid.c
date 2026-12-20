@@ -143,9 +143,9 @@ static void test_output_bus(void)
     remove(BUS_TXT);
 }
 
-/* Moi ham chua lam phai link duoc va bao RANC_ERR_NOT_IMPLEMENTED.
- * Khi lam that mot ham: xoa dong tuong ung o day, viet tests/test_<module>.c. */
-static void stubs_link_and_report(void)
+/* Moi khoi da cai dat: core rong chay 1 tick van OK, khong ban gi.
+ * (Truoc day test nay kiem tra cac stub tra RANC_ERR_NOT_IMPLEMENTED.) */
+static void empty_core_tick(void)
 {
     ranc_config cfg;
     ranc_grid g;
@@ -158,8 +158,6 @@ static void stubs_link_and_report(void)
     /* core rong (dong mac dinh, khong spike): khong ban, tra RANC_OK */
     CHECK_EQ(core_controller_tick(&g, &g.cores[0], &cfg, 1, &bus), RANC_OK);
     CHECK_EQ(output_bus_count(&bus), 0);
-    CHECK_EQ(sim_run(&g, &cfg, NULL, 4, "build/out"),
-             RANC_ERR_NOT_IMPLEMENTED);
     CHECK(strcmp(ranc_status_str(RANC_ERR_NOT_IMPLEMENTED),
                  "not implemented") == 0);
 
@@ -175,6 +173,6 @@ int main(void)
     RUN(test_default_rows);
     RUN(test_grid_errors);
     RUN(test_output_bus);
-    RUN(stubs_link_and_report);
+    RUN(empty_core_tick);
     return TEST_RESULT();
 }

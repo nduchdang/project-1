@@ -1,0 +1,3004 @@
+{
+ "packets": [
+  [
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 15,
+    "destination_tick": 2
+   },
+   {
+    "destination_core": [
+     0,
+     0
+    ],
+    "destination_axon": 11,
+    "destination_tick": 0
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 5,
+    "destination_tick": 1
+   },
+   {
+    "destination_core": [
+     0,
+     0
+    ],
+    "destination_axon": 4,
+    "destination_tick": 0
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 4,
+    "destination_tick": 0
+   }
+  ],
+  [
+   {
+    "destination_core": [
+     0,
+     0
+    ],
+    "destination_axon": 8,
+    "destination_tick": 0
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 10,
+    "destination_tick": 0
+   }
+  ],
+  [
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 9,
+    "destination_tick": 0
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 4,
+    "destination_tick": 2
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 14,
+    "destination_tick": 0
+   },
+   {
+    "destination_core": [
+     0,
+     0
+    ],
+    "destination_axon": 10,
+    "destination_tick": 0
+   }
+  ],
+  [
+   {
+    "destination_core": [
+     0,
+     0
+    ],
+    "destination_axon": 15,
+    "destination_tick": 2
+   },
+   {
+    "destination_core": [
+     0,
+     0
+    ],
+    "destination_axon": 1,
+    "destination_tick": 2
+   },
+   {
+    "destination_core": [
+     0,
+     0
+    ],
+    "destination_axon": 11,
+    "destination_tick": 2
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 11,
+    "destination_tick": 2
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 10,
+    "destination_tick": 2
+   },
+   {
+    "destination_core": [
+     0,
+     0
+    ],
+    "destination_axon": 5,
+    "destination_tick": 1
+   },
+   {
+    "destination_core": [
+     0,
+     0
+    ],
+    "destination_axon": 8,
+    "destination_tick": 2
+   },
+   {
+    "destination_core": [
+     0,
+     0
+    ],
+    "destination_axon": 1,
+    "destination_tick": 0
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 10,
+    "destination_tick": 2
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 7,
+    "destination_tick": 1
+   }
+  ],
+  [],
+  [
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 0,
+    "destination_tick": 0
+   },
+   {
+    "destination_core": [
+     0,
+     0
+    ],
+    "destination_axon": 4,
+    "destination_tick": 0
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 8,
+    "destination_tick": 0
+   }
+  ],
+  [
+   {
+    "destination_core": [
+     0,
+     0
+    ],
+    "destination_axon": 2,
+    "destination_tick": 1
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 14,
+    "destination_tick": 2
+   }
+  ],
+  [
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 5,
+    "destination_tick": 2
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 6,
+    "destination_tick": 1
+   },
+   {
+    "destination_core": [
+     0,
+     0
+    ],
+    "destination_axon": 8,
+    "destination_tick": 0
+   },
+   {
+    "destination_core": [
+     0,
+     0
+    ],
+    "destination_axon": 4,
+    "destination_tick": 0
+   },
+   {
+    "destination_core": [
+     0,
+     0
+    ],
+    "destination_axon": 0,
+    "destination_tick": 0
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 11,
+    "destination_tick": 0
+   },
+   {
+    "destination_core": [
+     0,
+     0
+    ],
+    "destination_axon": 11,
+    "destination_tick": 0
+   },
+   {
+    "destination_core": [
+     0,
+     0
+    ],
+    "destination_axon": 6,
+    "destination_tick": 0
+   }
+  ],
+  [
+   {
+    "destination_core": [
+     0,
+     0
+    ],
+    "destination_axon": 10,
+    "destination_tick": 0
+   },
+   {
+    "destination_core": [
+     0,
+     0
+    ],
+    "destination_axon": 6,
+    "destination_tick": 1
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 1,
+    "destination_tick": 0
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 15,
+    "destination_tick": 2
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 4,
+    "destination_tick": 1
+   },
+   {
+    "destination_core": [
+     0,
+     0
+    ],
+    "destination_axon": 10,
+    "destination_tick": 2
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 10,
+    "destination_tick": 2
+   }
+  ],
+  [
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 10,
+    "destination_tick": 1
+   }
+  ],
+  [
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 2,
+    "destination_tick": 2
+   }
+  ],
+  [
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 0,
+    "destination_tick": 0
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 7,
+    "destination_tick": 1
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 8,
+    "destination_tick": 1
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 13,
+    "destination_tick": 0
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 5,
+    "destination_tick": 2
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 1,
+    "destination_tick": 0
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 13,
+    "destination_tick": 2
+   },
+   {
+    "destination_core": [
+     0,
+     0
+    ],
+    "destination_axon": 8,
+    "destination_tick": 1
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 9,
+    "destination_tick": 2
+   },
+   {
+    "destination_core": [
+     1,
+     0
+    ],
+    "destination_axon": 5,
+    "destination_tick": 1
+   }
+  ]
+ ],
+ "output_bus": {
+  "coordinates": [
+   3,
+   2
+  ],
+  "num_outputs": 8
+ },
+ "cores": [
+  {
+   "coordinates": [
+    0,
+    0
+   ],
+   "axons": [
+    1,
+    0,
+    2,
+    0,
+    3,
+    3,
+    3,
+    3,
+    1,
+    0,
+    3,
+    0,
+    3,
+    3,
+    0,
+    3
+   ],
+   "connections": [
+    [
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    [
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0
+    ]
+   ],
+   "neurons": [
+    {
+     "current_potential": 3,
+     "reset_potential": -1,
+     "weights": [
+      2,
+      0,
+      -1,
+      -3
+     ],
+     "leak": -1,
+     "positive_threshold": 12,
+     "negative_threshold": -7,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      0,
+      2
+     ],
+     "destination_axon": 9,
+     "destination_tick": 0
+    },
+    {
+     "current_potential": 4,
+     "reset_potential": -1,
+     "weights": [
+      0,
+      0,
+      -1,
+      0
+     ],
+     "leak": -1,
+     "positive_threshold": 3,
+     "negative_threshold": -7,
+     "reset_mode": 1,
+     "destination_core_offset": [
+      3,
+      2
+     ],
+     "destination_axon": 4,
+     "destination_tick": 0
+    },
+    {
+     "current_potential": 5,
+     "reset_potential": -1,
+     "weights": [
+      -1,
+      -2,
+      1,
+      -2
+     ],
+     "leak": 0,
+     "positive_threshold": 5,
+     "negative_threshold": -9,
+     "reset_mode": 1,
+     "destination_core_offset": [
+      3,
+      2
+     ],
+     "destination_axon": 7,
+     "destination_tick": 0
+    },
+    {
+     "current_potential": -4,
+     "reset_potential": 2,
+     "weights": [
+      1,
+      2,
+      -1,
+      -2
+     ],
+     "leak": 0,
+     "positive_threshold": 6,
+     "negative_threshold": -12,
+     "reset_mode": 1,
+     "destination_core_offset": [
+      0,
+      0
+     ],
+     "destination_axon": 14,
+     "destination_tick": 1
+    },
+    {
+     "current_potential": 0,
+     "reset_potential": -3,
+     "weights": [
+      1,
+      1,
+      1,
+      3
+     ],
+     "leak": 1,
+     "positive_threshold": 3,
+     "negative_threshold": -9,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      2,
+      1
+     ],
+     "destination_axon": 7,
+     "destination_tick": 0
+    },
+    {
+     "current_potential": -1,
+     "reset_potential": 1,
+     "weights": [
+      3,
+      -3,
+      2,
+      -3
+     ],
+     "leak": -1,
+     "positive_threshold": 12,
+     "negative_threshold": -12,
+     "reset_mode": 1,
+     "destination_core_offset": [
+      0,
+      2
+     ],
+     "destination_axon": 2,
+     "destination_tick": 2
+    },
+    {
+     "current_potential": 3,
+     "reset_potential": 3,
+     "weights": [
+      3,
+      -1,
+      -3,
+      1
+     ],
+     "leak": 1,
+     "positive_threshold": 4,
+     "negative_threshold": -10,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      1,
+      0
+     ],
+     "destination_axon": 3,
+     "destination_tick": 1
+    },
+    {
+     "current_potential": -4,
+     "reset_potential": 2,
+     "weights": [
+      1,
+      3,
+      1,
+      -1
+     ],
+     "leak": -1,
+     "positive_threshold": 5,
+     "negative_threshold": -10,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      2,
+      1
+     ],
+     "destination_axon": 9,
+     "destination_tick": 2
+    },
+    {
+     "current_potential": -1,
+     "reset_potential": 0,
+     "weights": [
+      1,
+      -2,
+      -3,
+      2
+     ],
+     "leak": 1,
+     "positive_threshold": 5,
+     "negative_threshold": -8,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      1,
+      0
+     ],
+     "destination_axon": 5,
+     "destination_tick": 3
+    },
+    {
+     "current_potential": 3,
+     "reset_potential": 0,
+     "weights": [
+      -3,
+      0,
+      3,
+      -1
+     ],
+     "leak": -1,
+     "positive_threshold": 6,
+     "negative_threshold": -5,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      2,
+      1
+     ],
+     "destination_axon": 14,
+     "destination_tick": 3
+    },
+    {
+     "current_potential": 0,
+     "reset_potential": 1,
+     "weights": [
+      -2,
+      1,
+      -2,
+      -2
+     ],
+     "leak": 0,
+     "positive_threshold": 6,
+     "negative_threshold": -6,
+     "reset_mode": 1,
+     "destination_core_offset": [
+      0,
+      0
+     ],
+     "destination_axon": 1,
+     "destination_tick": 1
+    },
+    {
+     "current_potential": -5,
+     "reset_potential": -2,
+     "weights": [
+      1,
+      -1,
+      1,
+      2
+     ],
+     "leak": 0,
+     "positive_threshold": 12,
+     "negative_threshold": -2,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      1,
+      0
+     ],
+     "destination_axon": 15,
+     "destination_tick": 1
+    },
+    {
+     "current_potential": 1,
+     "reset_potential": -1,
+     "weights": [
+      1,
+      1,
+      2,
+      2
+     ],
+     "leak": 0,
+     "positive_threshold": 12,
+     "negative_threshold": -9,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      0,
+      2
+     ],
+     "destination_axon": 7,
+     "destination_tick": 0
+    },
+    {
+     "current_potential": 3,
+     "reset_potential": 3,
+     "weights": [
+      3,
+      -2,
+      -1,
+      -1
+     ],
+     "leak": 1,
+     "positive_threshold": 6,
+     "negative_threshold": -4,
+     "reset_mode": 1,
+     "destination_core_offset": [
+      2,
+      1
+     ],
+     "destination_axon": 5,
+     "destination_tick": 1
+    },
+    {
+     "current_potential": -4,
+     "reset_potential": 1,
+     "weights": [
+      1,
+      1,
+      0,
+      -2
+     ],
+     "leak": -1,
+     "positive_threshold": 6,
+     "negative_threshold": -6,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      0,
+      2
+     ],
+     "destination_axon": 2,
+     "destination_tick": 0
+    },
+    {
+     "current_potential": 1,
+     "reset_potential": 1,
+     "weights": [
+      3,
+      -2,
+      1,
+      2
+     ],
+     "leak": -1,
+     "positive_threshold": 10,
+     "negative_threshold": -11,
+     "reset_mode": 1,
+     "destination_core_offset": [
+      0,
+      2
+     ],
+     "destination_axon": 11,
+     "destination_tick": 0
+    }
+   ]
+  },
+  {
+   "coordinates": [
+    1,
+    0
+   ],
+   "axons": [
+    2,
+    0,
+    1,
+    0,
+    3,
+    1,
+    3,
+    3,
+    3,
+    1,
+    2,
+    3,
+    1,
+    3,
+    1,
+    0
+   ],
+   "connections": [
+    [
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0
+    ],
+    [
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     1
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     1
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1
+    ],
+    [
+     1,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "neurons": [
+    {
+     "current_potential": 4,
+     "reset_potential": 2,
+     "weights": [
+      3,
+      -3,
+      -1,
+      -2
+     ],
+     "leak": -1,
+     "positive_threshold": 4,
+     "negative_threshold": -12,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      2,
+      2
+     ],
+     "destination_axon": 4,
+     "destination_tick": 3
+    },
+    {
+     "current_potential": 3,
+     "reset_potential": 0,
+     "weights": [
+      1,
+      -1,
+      -3,
+      -1
+     ],
+     "leak": -1,
+     "positive_threshold": 4,
+     "negative_threshold": -4,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      -1,
+      0
+     ],
+     "destination_axon": 2,
+     "destination_tick": 3
+    },
+    {
+     "current_potential": -5,
+     "reset_potential": 2,
+     "weights": [
+      1,
+      -1,
+      -3,
+      -1
+     ],
+     "leak": 0,
+     "positive_threshold": 3,
+     "negative_threshold": -8,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      -1,
+      2
+     ],
+     "destination_axon": 14,
+     "destination_tick": 3
+    },
+    {
+     "current_potential": 0,
+     "reset_potential": 2,
+     "weights": [
+      -2,
+      -1,
+      3,
+      0
+     ],
+     "leak": -1,
+     "positive_threshold": 12,
+     "negative_threshold": -8,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      2,
+      2
+     ],
+     "destination_axon": 4,
+     "destination_tick": 3
+    },
+    {
+     "current_potential": 0,
+     "reset_potential": 1,
+     "weights": [
+      3,
+      0,
+      1,
+      0
+     ],
+     "leak": -1,
+     "positive_threshold": 4,
+     "negative_threshold": -2,
+     "reset_mode": 1,
+     "destination_core_offset": [
+      0,
+      0
+     ],
+     "destination_axon": 10,
+     "destination_tick": 0
+    },
+    {
+     "current_potential": -2,
+     "reset_potential": -1,
+     "weights": [
+      0,
+      1,
+      -1,
+      -3
+     ],
+     "leak": 0,
+     "positive_threshold": 7,
+     "negative_threshold": -10,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      1,
+      1
+     ],
+     "destination_axon": 5,
+     "destination_tick": 0
+    },
+    {
+     "current_potential": -1,
+     "reset_potential": -1,
+     "weights": [
+      -1,
+      -1,
+      -1,
+      2
+     ],
+     "leak": 1,
+     "positive_threshold": 10,
+     "negative_threshold": -4,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      1,
+      1
+     ],
+     "destination_axon": 13,
+     "destination_tick": 0
+    },
+    {
+     "current_potential": 0,
+     "reset_potential": 1,
+     "weights": [
+      -3,
+      0,
+      -1,
+      0
+     ],
+     "leak": 0,
+     "positive_threshold": 7,
+     "negative_threshold": -6,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      2,
+      2
+     ],
+     "destination_axon": 5,
+     "destination_tick": 0
+    },
+    {
+     "current_potential": 4,
+     "reset_potential": 3,
+     "weights": [
+      -1,
+      3,
+      -2,
+      2
+     ],
+     "leak": 1,
+     "positive_threshold": 7,
+     "negative_threshold": -7,
+     "reset_mode": 1,
+     "destination_core_offset": [
+      2,
+      2
+     ],
+     "destination_axon": 7,
+     "destination_tick": 3
+    },
+    {
+     "current_potential": -5,
+     "reset_potential": -2,
+     "weights": [
+      -1,
+      2,
+      -2,
+      1
+     ],
+     "leak": -1,
+     "positive_threshold": 3,
+     "negative_threshold": -10,
+     "reset_mode": 1,
+     "destination_core_offset": [
+      1,
+      1
+     ],
+     "destination_axon": 5,
+     "destination_tick": 0
+    },
+    {
+     "current_potential": -2,
+     "reset_potential": -1,
+     "weights": [
+      -3,
+      2,
+      1,
+      1
+     ],
+     "leak": 1,
+     "positive_threshold": 3,
+     "negative_threshold": -11,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      1,
+      1
+     ],
+     "destination_axon": 3,
+     "destination_tick": 1
+    },
+    {
+     "current_potential": 4,
+     "reset_potential": -1,
+     "weights": [
+      3,
+      0,
+      2,
+      3
+     ],
+     "leak": 0,
+     "positive_threshold": 5,
+     "negative_threshold": -9,
+     "reset_mode": 1,
+     "destination_core_offset": [
+      -1,
+      2
+     ],
+     "destination_axon": 0,
+     "destination_tick": 1
+    },
+    {
+     "current_potential": 2,
+     "reset_potential": 2,
+     "weights": [
+      -3,
+      3,
+      3,
+      -1
+     ],
+     "leak": 0,
+     "positive_threshold": 5,
+     "negative_threshold": -12,
+     "reset_mode": 1,
+     "destination_core_offset": [
+      1,
+      1
+     ],
+     "destination_axon": 6,
+     "destination_tick": 3
+    },
+    {
+     "current_potential": -5,
+     "reset_potential": -1,
+     "weights": [
+      3,
+      0,
+      -3,
+      -2
+     ],
+     "leak": 0,
+     "positive_threshold": 12,
+     "negative_threshold": -12,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      2,
+      2
+     ],
+     "destination_axon": 6,
+     "destination_tick": 2
+    },
+    {
+     "current_potential": 3,
+     "reset_potential": 0,
+     "weights": [
+      1,
+      3,
+      1,
+      0
+     ],
+     "leak": 1,
+     "positive_threshold": 12,
+     "negative_threshold": -3,
+     "reset_mode": 1,
+     "destination_core_offset": [
+      1,
+      1
+     ],
+     "destination_axon": 9,
+     "destination_tick": 3
+    },
+    {
+     "current_potential": 3,
+     "reset_potential": 3,
+     "weights": [
+      -2,
+      -1,
+      2,
+      -3
+     ],
+     "leak": 0,
+     "positive_threshold": 12,
+     "negative_threshold": -3,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      -1,
+      2
+     ],
+     "destination_axon": 4,
+     "destination_tick": 2
+    }
+   ]
+  },
+  {
+   "coordinates": [
+    2,
+    1
+   ],
+   "axons": [
+    3,
+    3,
+    2,
+    0,
+    0,
+    0,
+    0,
+    3,
+    2,
+    3,
+    2,
+    2,
+    3,
+    2,
+    3,
+    3
+   ],
+   "connections": [
+    [
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     1,
+     1,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0
+    ],
+    [
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "neurons": [
+    {
+     "current_potential": 3,
+     "reset_potential": -1,
+     "weights": [
+      3,
+      -2,
+      -3,
+      3
+     ],
+     "leak": -1,
+     "positive_threshold": 7,
+     "negative_threshold": -6,
+     "reset_mode": 1,
+     "destination_core_offset": [
+      -1,
+      -1
+     ],
+     "destination_axon": 3,
+     "destination_tick": 2
+    },
+    {
+     "current_potential": 1,
+     "reset_potential": 0,
+     "weights": [
+      -1,
+      -1,
+      3,
+      3
+     ],
+     "leak": 0,
+     "positive_threshold": 9,
+     "negative_threshold": -9,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      -2,
+      -1
+     ],
+     "destination_axon": 13,
+     "destination_tick": 0
+    },
+    {
+     "current_potential": 3,
+     "reset_potential": 2,
+     "weights": [
+      2,
+      0,
+      -1,
+      3
+     ],
+     "leak": 1,
+     "positive_threshold": 3,
+     "negative_threshold": -3,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      -2,
+      -1
+     ],
+     "destination_axon": 5,
+     "destination_tick": 3
+    },
+    {
+     "current_potential": 1,
+     "reset_potential": 2,
+     "weights": [
+      -2,
+      -3,
+      -2,
+      -1
+     ],
+     "leak": 0,
+     "positive_threshold": 12,
+     "negative_threshold": -9,
+     "reset_mode": 1,
+     "destination_core_offset": [
+      -2,
+      1
+     ],
+     "destination_axon": 5,
+     "destination_tick": 3
+    },
+    {
+     "current_potential": 2,
+     "reset_potential": 0,
+     "weights": [
+      1,
+      -3,
+      1,
+      0
+     ],
+     "leak": 0,
+     "positive_threshold": 4,
+     "negative_threshold": -10,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      -1,
+      -1
+     ],
+     "destination_axon": 13,
+     "destination_tick": 3
+    },
+    {
+     "current_potential": -3,
+     "reset_potential": 0,
+     "weights": [
+      3,
+      0,
+      2,
+      1
+     ],
+     "leak": 0,
+     "positive_threshold": 4,
+     "negative_threshold": -10,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      -2,
+      -1
+     ],
+     "destination_axon": 2,
+     "destination_tick": 2
+    },
+    {
+     "current_potential": 5,
+     "reset_potential": 2,
+     "weights": [
+      2,
+      3,
+      -2,
+      1
+     ],
+     "leak": 1,
+     "positive_threshold": 8,
+     "negative_threshold": -12,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      1,
+      1
+     ],
+     "destination_axon": 6,
+     "destination_tick": 3
+    },
+    {
+     "current_potential": 5,
+     "reset_potential": -2,
+     "weights": [
+      -3,
+      3,
+      1,
+      1
+     ],
+     "leak": -1,
+     "positive_threshold": 4,
+     "negative_threshold": -6,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      -1,
+      -1
+     ],
+     "destination_axon": 10,
+     "destination_tick": 1
+    },
+    {
+     "current_potential": 3,
+     "reset_potential": 2,
+     "weights": [
+      1,
+      2,
+      1,
+      -3
+     ],
+     "leak": -1,
+     "positive_threshold": 8,
+     "negative_threshold": -5,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      -2,
+      -1
+     ],
+     "destination_axon": 6,
+     "destination_tick": 0
+    },
+    {
+     "current_potential": -5,
+     "reset_potential": 1,
+     "weights": [
+      -2,
+      3,
+      -3,
+      -3
+     ],
+     "leak": 0,
+     "positive_threshold": 9,
+     "negative_threshold": -8,
+     "reset_mode": 1,
+     "destination_core_offset": [
+      -2,
+      -1
+     ],
+     "destination_axon": 15,
+     "destination_tick": 1
+    },
+    {
+     "current_potential": 3,
+     "reset_potential": 3,
+     "weights": [
+      0,
+      1,
+      -2,
+      2
+     ],
+     "leak": 0,
+     "positive_threshold": 8,
+     "negative_threshold": -9,
+     "reset_mode": 1,
+     "destination_core_offset": [
+      0,
+      0
+     ],
+     "destination_axon": 14,
+     "destination_tick": 2
+    },
+    {
+     "current_potential": 4,
+     "reset_potential": -1,
+     "weights": [
+      3,
+      -2,
+      3,
+      2
+     ],
+     "leak": 1,
+     "positive_threshold": 3,
+     "negative_threshold": -7,
+     "reset_mode": 1,
+     "destination_core_offset": [
+      -1,
+      -1
+     ],
+     "destination_axon": 8,
+     "destination_tick": 1
+    },
+    {
+     "current_potential": 0,
+     "reset_potential": 0,
+     "weights": [
+      -1,
+      1,
+      0,
+      -3
+     ],
+     "leak": -1,
+     "positive_threshold": 4,
+     "negative_threshold": -8,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      1,
+      1
+     ],
+     "destination_axon": 4,
+     "destination_tick": 1
+    },
+    {
+     "current_potential": 3,
+     "reset_potential": 0,
+     "weights": [
+      2,
+      3,
+      -2,
+      1
+     ],
+     "leak": -1,
+     "positive_threshold": 10,
+     "negative_threshold": -5,
+     "reset_mode": 1,
+     "destination_core_offset": [
+      1,
+      1
+     ],
+     "destination_axon": 3,
+     "destination_tick": 1
+    },
+    {
+     "current_potential": -3,
+     "reset_potential": 3,
+     "weights": [
+      2,
+      -3,
+      -3,
+      2
+     ],
+     "leak": 0,
+     "positive_threshold": 8,
+     "negative_threshold": -6,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      1,
+      1
+     ],
+     "destination_axon": 1,
+     "destination_tick": 1
+    },
+    {
+     "current_potential": 1,
+     "reset_potential": -2,
+     "weights": [
+      -1,
+      -2,
+      2,
+      2
+     ],
+     "leak": 0,
+     "positive_threshold": 7,
+     "negative_threshold": -10,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      -2,
+      -1
+     ],
+     "destination_axon": 7,
+     "destination_tick": 2
+    }
+   ]
+  },
+  {
+   "coordinates": [
+    0,
+    2
+   ],
+   "axons": [
+    1,
+    2,
+    3,
+    2,
+    0,
+    2,
+    1,
+    3,
+    0,
+    2,
+    0,
+    2,
+    3,
+    2,
+    0,
+    0
+   ],
+   "connections": [
+    [
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0
+    ],
+    [
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     1,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "neurons": [
+    {
+     "current_potential": 3,
+     "reset_potential": 2,
+     "weights": [
+      -3,
+      -1,
+      0,
+      -3
+     ],
+     "leak": 0,
+     "positive_threshold": 7,
+     "negative_threshold": -8,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      0,
+      -2
+     ],
+     "destination_axon": 8,
+     "destination_tick": 1
+    },
+    {
+     "current_potential": 5,
+     "reset_potential": 3,
+     "weights": [
+      2,
+      -3,
+      -2,
+      3
+     ],
+     "leak": 1,
+     "positive_threshold": 6,
+     "negative_threshold": -6,
+     "reset_mode": 1,
+     "destination_core_offset": [
+      2,
+      -1
+     ],
+     "destination_axon": 3,
+     "destination_tick": 1
+    },
+    {
+     "current_potential": 3,
+     "reset_potential": 2,
+     "weights": [
+      1,
+      2,
+      -1,
+      -1
+     ],
+     "leak": 0,
+     "positive_threshold": 8,
+     "negative_threshold": -6,
+     "reset_mode": 1,
+     "destination_core_offset": [
+      3,
+      0
+     ],
+     "destination_axon": 2,
+     "destination_tick": 0
+    },
+    {
+     "current_potential": 4,
+     "reset_potential": -3,
+     "weights": [
+      1,
+      -2,
+      2,
+      -2
+     ],
+     "leak": -1,
+     "positive_threshold": 8,
+     "negative_threshold": -6,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      0,
+      0
+     ],
+     "destination_axon": 7,
+     "destination_tick": 1
+    },
+    {
+     "current_potential": -5,
+     "reset_potential": 2,
+     "weights": [
+      2,
+      2,
+      -1,
+      0
+     ],
+     "leak": 0,
+     "positive_threshold": 4,
+     "negative_threshold": -2,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      2,
+      -1
+     ],
+     "destination_axon": 11,
+     "destination_tick": 0
+    },
+    {
+     "current_potential": 3,
+     "reset_potential": 0,
+     "weights": [
+      -1,
+      1,
+      -3,
+      1
+     ],
+     "leak": 1,
+     "positive_threshold": 6,
+     "negative_threshold": -4,
+     "reset_mode": 1,
+     "destination_core_offset": [
+      0,
+      0
+     ],
+     "destination_axon": 10,
+     "destination_tick": 3
+    },
+    {
+     "current_potential": -4,
+     "reset_potential": 2,
+     "weights": [
+      0,
+      -3,
+      1,
+      -2
+     ],
+     "leak": 1,
+     "positive_threshold": 12,
+     "negative_threshold": -8,
+     "reset_mode": 1,
+     "destination_core_offset": [
+      3,
+      0
+     ],
+     "destination_axon": 4,
+     "destination_tick": 2
+    },
+    {
+     "current_potential": 4,
+     "reset_potential": 1,
+     "weights": [
+      1,
+      1,
+      -2,
+      -2
+     ],
+     "leak": 0,
+     "positive_threshold": 2,
+     "negative_threshold": -11,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      0,
+      -2
+     ],
+     "destination_axon": 3,
+     "destination_tick": 0
+    },
+    {
+     "current_potential": -4,
+     "reset_potential": -3,
+     "weights": [
+      -3,
+      -3,
+      1,
+      -1
+     ],
+     "leak": 0,
+     "positive_threshold": 2,
+     "negative_threshold": -3,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      0,
+      0
+     ],
+     "destination_axon": 0,
+     "destination_tick": 1
+    },
+    {
+     "current_potential": 4,
+     "reset_potential": 1,
+     "weights": [
+      1,
+      -1,
+      -2,
+      -2
+     ],
+     "leak": -1,
+     "positive_threshold": 8,
+     "negative_threshold": -12,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      2,
+      -1
+     ],
+     "destination_axon": 9,
+     "destination_tick": 3
+    },
+    {
+     "current_potential": 1,
+     "reset_potential": -3,
+     "weights": [
+      -3,
+      1,
+      -2,
+      1
+     ],
+     "leak": 1,
+     "positive_threshold": 3,
+     "negative_threshold": -10,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      3,
+      0
+     ],
+     "destination_axon": 5,
+     "destination_tick": 1
+    },
+    {
+     "current_potential": -5,
+     "reset_potential": 3,
+     "weights": [
+      -1,
+      2,
+      -2,
+      -3
+     ],
+     "leak": 0,
+     "positive_threshold": 4,
+     "negative_threshold": -9,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      3,
+      0
+     ],
+     "destination_axon": 1,
+     "destination_tick": 2
+    },
+    {
+     "current_potential": 2,
+     "reset_potential": -2,
+     "weights": [
+      3,
+      -2,
+      2,
+      -2
+     ],
+     "leak": -1,
+     "positive_threshold": 2,
+     "negative_threshold": -9,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      0,
+      -2
+     ],
+     "destination_axon": 2,
+     "destination_tick": 0
+    },
+    {
+     "current_potential": -1,
+     "reset_potential": 2,
+     "weights": [
+      -1,
+      1,
+      0,
+      3
+     ],
+     "leak": -1,
+     "positive_threshold": 2,
+     "negative_threshold": -8,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      3,
+      0
+     ],
+     "destination_axon": 3,
+     "destination_tick": 2
+    },
+    {
+     "current_potential": 5,
+     "reset_potential": 0,
+     "weights": [
+      -3,
+      0,
+      -2,
+      3
+     ],
+     "leak": 0,
+     "positive_threshold": 7,
+     "negative_threshold": -10,
+     "reset_mode": 0,
+     "destination_core_offset": [
+      0,
+      0
+     ],
+     "destination_axon": 12,
+     "destination_tick": 1
+    },
+    {
+     "current_potential": -1,
+     "reset_potential": 1,
+     "weights": [
+      -1,
+      -1,
+      3,
+      3
+     ],
+     "leak": 0,
+     "positive_threshold": 8,
+     "negative_threshold": -5,
+     "reset_mode": 1,
+     "destination_core_offset": [
+      3,
+      0
+     ],
+     "destination_axon": 6,
+     "destination_tick": 2
+    }
+   ]
+  }
+ ]
+}

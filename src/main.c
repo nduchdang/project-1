@@ -29,7 +29,9 @@ static void usage(const char *prog)
             "  --set key=value    ghi de mot tham so (dung nhieu lan duoc)\n"
             "  --model <file>     mo hinh input.json can nap (tuy chon)\n"
             "  --ticks <n>        so tick can mo phong (mac dinh %u)\n"
-            "  --out <thu muc>    thu muc ket qua (mac dinh %s)\n"
+            "  --out <thu muc>    thu muc ket qua (mac dinh %s):\n"
+            "                     output.txt, summary.csv, events.csv\n"
+            "  --no-events        khong ghi events.csv (file rat lon)\n"
             "  --help             in huong dan nay\n",
             prog, DEFAULT_CONFIG, DEFAULT_TICKS, DEFAULT_OUT);
 }
@@ -60,6 +62,20 @@ static int report(const char *step, int rc, int *not_impl)
     return 0;
 }
 
+/* In tong cac su kien sau khi mo phong. */
+static void print_totals(const profiler_t *prof, const char *out_dir)
+{
+    int ev;
+    printf("tong ket (%s/summary.csv):\n", out_dir);
+    for (ev = 0; ev < PROF_NUM_EVENTS; ev++) {
+        uint64_t bits = prof_total_bits(prof, (prof_ev)ev);
+        printf("  %-12s count = %-12" PRIu64 " bits = %-14" PRIu64
+               " bytes = %.3f\n",
+               prof_ev_name((prof_ev)ev), prof_total_count(prof, (prof_ev)ev),
+               bits, bits_to_bytes(bits));
+    }
+}
+
 int main(int argc, char **argv)
 {
     const char *config_path = DEFAULT_CONFIG;
@@ -73,7 +89,7 @@ int main(int argc, char **argv)
     ranc_grid grid;
     ranc_model model;
     uint32_t row_bits, rows;
-    int i, rc, ok = 1, not_impl = 0;
+    int i, rc, ok = 1, not_impl = 0, write_events = 1;
 
     for (i = 1; i < argc; i++) {
         const char *a = argv[i];
@@ -109,6 +125,8 @@ int main(int argc, char **argv)
         } else if (strcmp(a, "--out") == 0) {
             if (!need_value(i, argc, a)) return EXIT_ARGS;
             out_dir = argv[++i];
+        } else if (strcmp(a, "--no-events") == 0) {
+            write_events = 0;
         } else {
             fprintf(stderr, "loi: tuy chon khong ro '%s'\n", a);
             usage(argv[0]);
@@ -194,9 +212,28 @@ int main(int argc, char **argv)
     } else {
         printf("model_json_load: bo qua (khong co --model, luoi rong)\n");
     }
+    if (ok && write_events) {
+        char ev_path[1024];
+        rc = sim_make_dir(out_dir);
+        if (rc == RANC_OK) {
+            rc = sim_join_path(ev_path, sizeof(ev_path), out_dir, "events.csv");
+        }
+        if (rc == RANC_OK) {
+            rc = prof_open_events(&prof, ev_path);
+        }
+        if (rc != RANC_OK) {
+            fprintf(stderr, "loi: khong tao duoc %s/events.csv: %s\n", out_dir,
+                    ranc_status_str(rc));
+            ok = 0;
+        }
+    }
     if (ok) {
-        ok = report("sim_run", sim_run(&grid, &cfg, &prof, ticks, out_dir),
+        ok = report("sim_run",
+                    sim_run(&grid, &cfg, &prof, &model, ticks, out_dir),
                     &not_impl);
+    }
+    if (ok) {
+        print_totals(&prof, out_dir);
     }
     fflush(stdout);
 
