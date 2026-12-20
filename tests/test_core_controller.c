@@ -23,7 +23,8 @@
  *   Tong: AND 2 phep x 4 bit = 8 bit; 3 phep cong weight (+ 2 leak = 5 ADD,
  *   45 bit); 1 neuron ban -> output bus nhan 1 spike (cong 1).
  *   SRAM_READ = N = 2 dong; SRAM_WRITE = 2 dong (full_row);
- *   SCHED_READ = 1, SCHED_CLEAR = 1 moi tick. */
+ *   SCHED_READ = 1, SCHED_CLEAR = 1 moi tick.
+ *   Spike ra output bus di qua NoC: PKT_SEND 1, PKT_HOP 1, PKT_DELIVER 1. */
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -164,7 +165,10 @@ static void test_example_full_row(void)
     CHECK_EQ(prof_bits(&prof, 0, PROF_OP_AND), 8);              /* = N * A */
     CHECK_EQ(prof_count(&prof, 0, PROF_OP_ADD), 5);             /* 3 + 2 leak */
     CHECK_EQ(prof_bits(&prof, 0, PROF_OP_ADD), 5 * 9);
-    CHECK_EQ(prof_total_count(&prof, PROF_PKT_SEND), 0);        /* qua bus */
+    /* spike ra output bus cung di qua NoC: (0,0) -> (1,0) = 1 hop */
+    CHECK_EQ(prof_count(&prof, 0, PROF_PKT_SEND), 1);
+    CHECK_EQ(prof_count(&prof, 0, PROF_PKT_HOP), 1);
+    CHECK_EQ(prof_count(&prof, 1, PROF_PKT_DELIVER), 1);
 
     /* o output bus khong bi dem gi */
     CHECK_EQ(prof_count(&prof, 1, PROF_SRAM_READ), 0);
@@ -278,27 +282,36 @@ static void test_row_scan(void)
     }
 }
 
-/* Neuron ban toi core thuong -> noc_send. Khi NoC (T22) con la stub,
- * controller tra dung ma loi cua noc_send. */
+/* Neuron ban toi core thuong: NoC ghi vao scheduler cua core dich. */
 static void test_fire_to_core_uses_noc(void)
 {
     ranc_config cfg;
+    profiler_t prof;
     ranc_grid g;
     output_bus bus;
-    int rc;
+    uint64_t cur[1];
 
     small_cfg(&cfg, 2);
-    CHECK_EQ(grid_init(&g, &cfg, NULL), RANC_OK);
+    CHECK_EQ(prof_init(&prof, 2), RANC_OK);
+    CHECK_EQ(grid_init(&g, &cfg, &prof), RANC_OK);
     output_bus_init(&bus);
     setup_example(&g, &cfg);
     g.cores[1].is_output_bus = 0; /* (1,0) thanh core thuong */
+    g.cores[1].num_outputs = 0;
 
-    rc = core_controller_tick(&g, &g.cores[0], &cfg, 0, &bus);
-    CHECK(rc == RANC_OK || rc == RANC_ERR_NOT_IMPLEMENTED);
+    CHECK_EQ(core_controller_tick(&g, &g.cores[0], &cfg, 0, &bus), RANC_OK);
     CHECK_EQ(output_bus_count(&bus), 0);
+    CHECK_EQ(prof_count(&prof, 1, PROF_SCHED_WRITE), 1);
+    CHECK_EQ(prof_count(&prof, 1, PROF_PKT_DELIVER), 1);
+
+    /* dst_tick = 0 -> core (1,0) thay spike o axon 1 sau 1 lan advance */
+    sched_advance(&g.cores[1].sched);
+    CHECK_EQ(sched_read_current(&g.cores[1].sched, cur), RANC_OK);
+    CHECK_EQ(cur[0], 0x2u);
 
     output_bus_free(&bus);
     grid_free(&g);
+    prof_free(&prof);
 }
 
 static void test_errors(void)

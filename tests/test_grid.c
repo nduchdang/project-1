@@ -3,7 +3,6 @@
 #include "grid.h"
 #include "model_json.h"
 #include "neuron_block.h"
-#include "noc.h"
 #include "output_bus.h"
 #include "ranc_status.h"
 #include "sim.h"
@@ -151,7 +150,6 @@ static void stubs_link_and_report(void)
     ranc_config cfg;
     ranc_grid g;
     output_bus bus;
-    ranc_packet pkt = {-3, 1, 0, 0};
 
     ranc_config_default(&cfg);
     CHECK_EQ(grid_init(&g, &cfg, NULL), RANC_OK);
@@ -160,7 +158,6 @@ static void stubs_link_and_report(void)
     /* core rong (dong mac dinh, khong spike): khong ban, tra RANC_OK */
     CHECK_EQ(core_controller_tick(&g, &g.cores[0], &cfg, 1, &bus), RANC_OK);
     CHECK_EQ(output_bus_count(&bus), 0);
-    CHECK_EQ(noc_send(&g, 3, &pkt), RANC_ERR_NOT_IMPLEMENTED);
     CHECK_EQ(sim_run(&g, &cfg, NULL, 4, "build/out"),
              RANC_ERR_NOT_IMPLEMENTED);
     CHECK(strcmp(ranc_status_str(RANC_ERR_NOT_IMPLEMENTED),

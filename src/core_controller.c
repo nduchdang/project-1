@@ -4,8 +4,8 @@
  *   1) doc word hien tai cua scheduler -> bitvec spike cua A axon (1 lan);
  *   2) voi moi dong can quet:
  *        core_sram_read -> csram_row_decode -> neuron_block_run
- *        -> neu ban: tao packet tu dx, dy, dst_axon, dst_tick va gui
- *           (toi output bus neu o dich la output bus, nguoc lai noc_send)
+ *        -> neu ban: tao packet tu dx, dy, dst_axon, dst_tick va noc_send
+ *           (noc_send tu giao cho scheduler core dich hoac output bus)
  *        -> ghi lai dong (ca dong hoac chi truong v, theo cfg->writeback);
  *   3) xoa word hien tai cua scheduler.
  * sched_advance KHONG goi o day: vong lap mo phong (sim_run) goi truoc moi tick.
@@ -38,34 +38,18 @@ static uint32_t rows_to_scan(const ranc_core *c, const ranc_config *cfg)
     return n;
 }
 
-/* Gui spike cua neuron vua ban. O dich = (x + dx, y + dy). */
-static int send_spike(ranc_grid *g, const ranc_core *c, const csram_row_t *row,
+/* Gui spike cua neuron vua ban qua NoC (ke ca khi dich la output bus,
+ * giong RANC goc: goi ra output bus cung di qua mang va duoc dem hop). */
+static int send_spike(ranc_grid *g, const ranc_config *cfg,
+                      const ranc_core *c, const csram_row_t *row,
                       output_bus *out)
 {
-    int64_t tx = (int64_t)c->x + row->dx;
-    int64_t ty = (int64_t)c->y + row->dy;
-    ranc_core *dst;
     ranc_packet pkt;
-
-    if (tx < 0 || ty < 0 || tx >= (int64_t)g->nx || ty >= (int64_t)g->ny) {
-        return RANC_ERR_RANGE;
-    }
-    dst = grid_core(g, (uint32_t)tx, (uint32_t)ty);
-    if (dst == NULL) {
-        return RANC_ERR_RANGE;
-    }
-    if (dst->is_output_bus) {
-        /* Spike ra cong dst_axon cua output bus. */
-        if (out == NULL || row->dst_axon >= dst->num_outputs) {
-            return out == NULL ? RANC_ERR_ARG : RANC_ERR_RANGE;
-        }
-        return output_bus_push(out, row->dst_axon);
-    }
     pkt.dx = row->dx;
     pkt.dy = row->dy;
     pkt.axon = row->dst_axon;
     pkt.delay = row->dst_tick;
-    return noc_send(g, c->id, &pkt);
+    return noc_send(g, cfg, c->id, &pkt, out);
 }
 
 /* Ghi lai dong 'r' sau khi tinh. buf dang chua dong da doc tu SRAM. */
@@ -140,7 +124,8 @@ int core_controller_tick(ranc_grid *g, ranc_core *c, const ranc_config *cfg,
             return rc;
         }
         if (fired) {
-            rc = send_spike(g, c, &row, out);
+            /* rc >= 0: da giao (hoac scheduler dich bo vi trung/tre T-1) */
+            rc = send_spike(g, cfg, c, &row, out);
             if (rc < 0) {
                 return rc;
             }
