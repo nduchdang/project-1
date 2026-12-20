@@ -133,6 +133,17 @@ loi: model_json_load that bai: out of range (ma -2)
      core (0,0) neuron 0: gia tri vuot do rong 9 bit (co dau: [-256, 255])
 ```
 
+## Quét tham số và vẽ đồ thị (T35/T36)
+
+```sh
+make
+python scripts/sweep.py      # ~8 phút; --quick để chạy ít điểm hơn
+```
+
+Ghi `results/benchmark.csv` và `results/plots/*.svg` (A, N, bits, dung lượng
+SRAM, chiến lược). Chỉ cần Python 3, không cần thư viện ngoài. Nhận xét kết
+quả: `results/README.md`; kiểm chứng: `docs/kiem_chung.md`.
+
 ## Chạy ảnh MNIST (T26/T27)
 
 ```sh
@@ -398,6 +409,9 @@ tests/                test_*.c (mỗi file một chương trình), test_util.h (
 configs/              default.json
 fixtures/             dữ liệu cho test: two_core.json, rand_s*.json, model_meta.json, bad_*.json
 fixtures/golden/      output chuẩn sinh bằng simulator RANC gốc
-scripts/              gen_fixture.py (sinh model ngẫu nhiên có seed)
+scripts/              gen_fixture.py, gen_config1_model.py (sinh model có seed),
+                      sweep.py (quét tham số), plot.py (vẽ đồ thị SVG)
+results/              benchmark.csv + plots/*.svg + README.md (nhận xét)
+docs/                 kiem_chung.md (đối chiếu bản gốc, công thức đếm)
 third_party/cjson/    cJSON v1.7.18
 ```
