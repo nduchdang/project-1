@@ -157,8 +157,9 @@ static void stubs_link_and_report(void)
     CHECK_EQ(grid_init(&g, &cfg, NULL), RANC_OK);
     output_bus_init(&bus);
 
-    CHECK_EQ(core_controller_tick(&g, &g.cores[0], &cfg, 1, &bus),
-             RANC_ERR_NOT_IMPLEMENTED);
+    /* core rong (dong mac dinh, khong spike): khong ban, tra RANC_OK */
+    CHECK_EQ(core_controller_tick(&g, &g.cores[0], &cfg, 1, &bus), RANC_OK);
+    CHECK_EQ(output_bus_count(&bus), 0);
     CHECK_EQ(noc_send(&g, 3, &pkt), RANC_ERR_NOT_IMPLEMENTED);
     CHECK_EQ(sim_run(&g, &cfg, NULL, 4, "build/out"),
              RANC_ERR_NOT_IMPLEMENTED);

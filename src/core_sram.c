@@ -77,3 +77,18 @@ int core_sram_write(core_sram *s, uint32_t row, const uint64_t *in)
     memcpy(dst, in, (size_t)s->row_words * sizeof(uint64_t));
     return prof_event(s->prof, s->core_id, PROF_SRAM_WRITE, s->row_bits);
 }
+
+int core_sram_write_bits(core_sram *s, uint32_t row, uint32_t off,
+                         uint32_t width, uint32_t value)
+{
+    uint64_t *dst = core_sram_row_mut(s, row);
+    if (dst == NULL) {
+        return s == NULL ? RANC_ERR_ARG : RANC_ERR_RANGE;
+    }
+    if (width == 0 || width > 32u || off > s->row_bits ||
+        width > s->row_bits - off) {
+        return RANC_ERR_RANGE;
+    }
+    bitvec_put_bits(dst, off, width, value);
+    return prof_event(s->prof, s->core_id, PROF_SRAM_WRITE, width);
+}

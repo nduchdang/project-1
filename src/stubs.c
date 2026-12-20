@@ -1,21 +1,8 @@
 /* Cac ham chua cai dat. Moi ham chi tra RANC_ERR_NOT_IMPLEMENTED;
  * nguoi phu trach module thay the bang file .c rieng va xoa ham o day. */
-#include "core_controller.h"
-#include "neuron_block.h"
 #include "noc.h"
 #include "ranc_status.h"
 #include "sim.h"
-
-int core_controller_tick(ranc_grid *g, ranc_core *c, const ranc_config *cfg,
-                         uint64_t tick, output_bus *out)
-{
-    (void)g;
-    (void)c;
-    (void)cfg;
-    (void)tick;
-    (void)out;
-    return RANC_ERR_NOT_IMPLEMENTED;
-}
 
 int noc_send(ranc_grid *g, uint32_t src_id, const ranc_packet *pkt)
 {
