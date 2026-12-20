@@ -1,3 +1,4 @@
+#include "bench.h"
 #include "core_sram.h"
 #include "grid.h"
 #include "input_map.h"
@@ -40,6 +41,8 @@ static void usage(const char *prog)
             "  --images <n>       so anh (mac dinh 1); khong co --ticks thi\n"
             "                     ticks = n + 2\n"
             "  --meta <file>      model_meta.json (mac dinh: meta config 1)\n"
+            "  --bench <file>     them 1 dong (tham so + tong so dem) vao file CSV\n"
+            "  --label <ten>      nhan cua dong benchmark (mac dinh 'run')\n"
             "  --help             in huong dan nay\n",
             prog, DEFAULT_CONFIG, DEFAULT_TICKS, DEFAULT_OUT);
 }
@@ -119,6 +122,14 @@ static void print_totals(const profiler_t *prof, const char *out_dir)
                prof_ev_name((prof_ev)ev), prof_total_count(prof, (prof_ev)ev),
                bits, bits_to_bytes(bits));
     }
+    for (ev = 0; ev < BENCH_NUM_GROUPS; ev++) {
+        uint64_t bits = bench_group_bits(prof, (bench_group)ev);
+        printf("  nhom %-7s count = %-12" PRIu64 " bits = %-14" PRIu64
+               " bytes = %.3f\n",
+               bench_group_name((bench_group)ev),
+               bench_group_count(prof, (bench_group)ev), bits,
+               bits_to_bytes(bits));
+    }
 }
 
 int main(int argc, char **argv)
@@ -137,6 +148,8 @@ int main(int argc, char **argv)
     int i, rc, ok = 1, not_impl = 0, write_events = 1, ticks_given = 0;
     const char *mnist_path = NULL;
     const char *meta_path = NULL;
+    const char *bench_path = NULL;
+    const char *bench_label = "run";
     uint32_t mnist_first = 0, mnist_count = 1;
 
     for (i = 1; i < argc; i++) {
@@ -179,6 +192,12 @@ int main(int argc, char **argv)
         } else if (strcmp(a, "--mnist") == 0) {
             if (!need_value(i, argc, a)) return EXIT_ARGS;
             mnist_path = argv[++i];
+        } else if (strcmp(a, "--bench") == 0) {
+            if (!need_value(i, argc, a)) return EXIT_ARGS;
+            bench_path = argv[++i];
+        } else if (strcmp(a, "--label") == 0) {
+            if (!need_value(i, argc, a)) return EXIT_ARGS;
+            bench_label = argv[++i];
         } else if (strcmp(a, "--meta") == 0) {
             if (!need_value(i, argc, a)) return EXIT_ARGS;
             meta_path = argv[++i];
@@ -314,7 +333,27 @@ int main(int argc, char **argv)
                     &not_impl);
     }
     if (ok) {
+        char pc_path[1024];
         print_totals(&prof, out_dir);
+        rc = sim_join_path(pc_path, sizeof(pc_path), out_dir, "per_core.csv");
+        if (rc == RANC_OK) {
+            rc = bench_write_per_core(pc_path, &prof, cfg.num_cores_x);
+        }
+        if (rc != RANC_OK) {
+            fprintf(stderr, "loi: ghi %s/per_core.csv: %s\n", out_dir,
+                    ranc_status_str(rc));
+            ok = 0;
+        }
+    }
+    if (ok && bench_path != NULL) {
+        rc = bench_append(bench_path, bench_label, &cfg, ticks, &prof);
+        if (rc != RANC_OK) {
+            fprintf(stderr, "loi: ghi benchmark '%s': %s\n", bench_path,
+                    ranc_status_str(rc));
+            ok = 0;
+        } else {
+            printf("benchmark: them dong '%s' vao %s\n", bench_label, bench_path);
+        }
     }
     fflush(stdout);
 

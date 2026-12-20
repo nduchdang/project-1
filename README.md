@@ -75,7 +75,26 @@ Thư mục `--out` (mặc định `build/out`) chứa:
 | --- | --- |
 | `output.txt` | mỗi tick một dòng, mỗi cổng output bus một số 0/1 + dấu cách (giống file output của RANC gốc, trừ BOM UTF-8 ở đầu file gốc). Dòng 1 toàn 0; dòng t+1 là spike sinh ra ở tick t |
 | `summary.csv` | tổng từng sự kiện: `event,count,bits,bytes` |
-| `events.csv` | mỗi lần đếm một dòng: `tick,core,event,count,bits,bytes` (rất lớn; tắt bằng `--no-events`) |
+| `events.csv` | mỗi lần đếm một dòng: `tick,core,event,count,bits,bytes` (rất lớn; tắt bằng `--no-events`). Tick 0 = packet bơm trước tick 1 |
+| `per_core.csv` | tổng theo từng (core, sự kiện): `core,x,y,event,count,bits,bytes` (12 × 10 dòng với lưới 4 × 3) |
+
+`--bench <file> --label <tên>` thêm **một dòng** vào file CSV benchmark (tạo
+tiêu đề nếu file chưa có), gồm:
+
+- `label` và mọi tham số cấu hình (`num_neurons` … `skip_idle_cores`), `ticks`;
+- kích thước suy ra: `row_bits`, `sram_rows`, `packet_bits`;
+- `<SỰ_KIỆN>_count`, `<SỰ_KIỆN>_bits` cho cả 10 sự kiện;
+- 4 nhóm để vẽ đồ thị:
+
+| Nhóm | Gồm |
+| --- | --- |
+| `load` | `SRAM_READ` + `SCHED_READ` |
+| `store` | `SRAM_WRITE` + `SCHED_WRITE` + `SCHED_CLEAR` |
+| `compute` | `OP_AND` + `OP_ADD` |
+| `comm` | `PKT_SEND` + `PKT_HOP` + `PKT_DELIVER` |
+
+Đối soát: tổng từng sự kiện trong `events.csv` = `summary.csv` = cột tương ứng
+trong dòng benchmark (`tests/test_bench.c` kiểm tra).
 
 Mã thoát:
 
@@ -135,6 +154,7 @@ python scripts/gen_config1_model.py 1 build/config1_synth.json
   `[176j, 176j+256)` vào core `(j, 0)`, pixel ≥ 128 thì có spike.
 - `--first k`, `--images n`: chọn ảnh; không có `--ticks` thì chạy `n + 2` tick.
 - `--meta <file>`: đổi cách cắt ảnh (mặc định là meta của config 1).
+- Thêm `--bench results/x.csv --label ten` để ghi số đo vào bảng benchmark.
 - **Lưu ý:** `gen_config1_model.py` tạo trọng số ngẫu nhiên có seed, **không
   phải model đã huấn luyện**. Model này đủ để chạy cả đường ống và đo số phép
   toán/load/store (các số đếm chỉ phụ thuộc kích thước và số spike). Muốn
