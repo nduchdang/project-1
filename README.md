@@ -177,6 +177,20 @@ Ghi `results/benchmark.csv` và `results/plots/*.svg` (A, N, bits, dung lượng
 SRAM, chiến lược). Chỉ cần Python 3, không cần thư viện ngoài. Nhận xét kết
 quả: `results/README.md`; kiểm chứng: `docs/kiem_chung.md`.
 
+## Demo (T43)
+
+```sh
+python scripts/demo.py [--images 10] [--out results/demo]
+```
+
+Chạy baseline (config gốc) và một thí nghiệm (`row_scan=used`,
+`writeback=potential`) trên cùng workload (10 ảnh MNIST nếu có `data/mnist`,
+nếu không thì `fixtures/rand_s1.json`). Mỗi lần chạy lưu vào
+`results/demo/<thời gian>/`: với từng lần chạy có `output.txt`, `summary.csv`,
+`per_core.csv`, `events.csv`, `predictions.csv`, `log.txt` và `config.json` đã
+dùng; thêm `benchmark.csv` và `so_sanh.txt` (bảng so sánh, output có giống
+nhau không). Thư mục `results/demo/` không đưa vào git.
+
 ## Chạy ảnh MNIST (T26/T27)
 
 ```sh

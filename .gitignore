@@ -10,3 +10,5 @@ data/mnist/
 # MNIST files in project root
 *-images-idx3-ubyte
 *-labels-idx1-ubyte
+# Ket qua demo (moi lan chay mot thu muc, co events.csv lon)
+results/demo/
