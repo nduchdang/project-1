@@ -19,6 +19,12 @@ Trạng thái hiện tại:
 - **T24**: vòng lặp tick `sim_run`, ghi `output.txt`, `summary.csv`,
   `events.csv`. Output **giống hệt simulator RANC gốc** trên các input
   trong `fixtures/` (xem `fixtures/golden/README.md`).
+- **T26/T27**: chạy ảnh MNIST đầu-cuối (`--mnist`), dự đoán lớp bằng
+  OutputCollector + AdditivePooling (A), ghi `predictions.csv`.
+- **T28/T30, T35/T36**: bảng benchmark, quét tham số, đồ thị (`results/`).
+- **T32/T39**: kiểm chứng số đếm (`docs/kiem_chung.md`).
+- **T37**: chốt định dạng config; **T42**: `docs/bao_cao_phan_B.md`;
+  **T43**: `scripts/demo.py`.
 
 ## Build và test
 
@@ -43,6 +49,33 @@ make test SAN=1                 # cách viết tắt của lệnh trên
   dùng Linux, WSL hoặc Docker, ví dụ image `gcc:14`.
 
 Thư viện ngoài duy nhất là cJSON v1.7.18 (`third_party/cjson`, giấy phép MIT).
+
+## Kiến trúc mô phỏng
+
+Lưới `num_cores_x × num_cores_y` ô; mỗi ô là một core RANC hoặc output bus.
+Mỗi core có CSRAM (1 dòng = 1 neuron), scheduler (T word × A bit), loại của
+từng axon, và router. Mỗi tick (`sim_run`, giống `rancgrid.cpp` gốc):
+
+```text
+tick t:  mọi core: scheduler sang word kế tiếp
+         output bus: in dòng của tick t-1 (rồi xóa)
+         bơm packet đầu vào của tick t qua router của core (0,0)
+         mọi core theo chỉ số tăng dần: core_controller_tick
+             sched_read_current                          -> SCHED_READ
+             với mỗi dòng quét (row_scan):
+                 core_sram_read                          -> SRAM_READ
+                 csram_row_decode
+                 neuron_block_run (A): AND + cộng weight  -> OP_AND, OP_ADD
+                 nếu bắn: noc_send (X trước rồi Y)       -> PKT_SEND/HOP/DELIVER
+                          -> sched_write ở core đích      -> SCHED_WRITE
+                          -> hoặc output bus
+                 ghi lại dòng (writeback)                 -> SRAM_WRITE
+             sched_clear_current                          -> SCHED_CLEAR
+```
+
+Mọi kích thước (A, N, W, T, bits, lưới, dung lượng SRAM) và chiến lược
+(`row_scan`, `axon_scan`, `writeback`, `skip_idle_cores`) đọc từ config, nên
+có thể đổi bằng `--set` mà không cần build lại.
 
 ## Chạy
 
@@ -220,6 +253,42 @@ bit, mặc định là 368 bit = 46 byte. Số dòng vừa SRAM là `floor(cap*8
 | 16 KB | 356 |
 | 64 KB | 1424 |
 
+## Tùy chọn dòng lệnh (đầy đủ)
+
+| Tùy chọn | Ý nghĩa |
+| --- | --- |
+| `--config <file>` | config JSON (mặc định `configs/default.json`) |
+| `--set key=value` | ghi đè một khóa config (lặp lại được, tối đa 64) |
+| `--model <file>` | model `input.json` |
+| `--ticks <n>` | số tick (mặc định 16; với `--mnist` mặc định là `n + latency`) |
+| `--out <thư mục>` | nơi ghi kết quả (tự tạo, kể cả thư mục cha) |
+| `--no-events` | không ghi `events.csv` |
+| `--bench <file>` / `--label <tên>` | thêm một dòng benchmark |
+| `--mnist <file>` | ảnh MNIST dạng IDX → packet (config 1) |
+| `--first <k>` / `--images <n>` | chọn ảnh |
+| `--meta <file>` | `model_meta.json` (mặc định meta config 1) |
+| `--labels <file>` | file nhãn IDX (mặc định đoán từ tên file ảnh) |
+| `--latency <L>` | số lớp của mạng (mặc định 2) |
+
+## Định dạng config (đã chốt, T37)
+
+Từ T37 định dạng `configs/*.json` được giữ cố định: 16 khóa trong bảng ở mục
+"Cấu hình", không thêm hay đổi tên khóa nữa. Khóa lạ bị báo lỗi, nên một file
+config viết hôm nay vẫn đọc được ở các phiên bản sau. Muốn thí nghiệm thì dùng
+`--set` hoặc tạo file config riêng.
+
+## Giới hạn
+
+- NoC giao packet ngay trong tick (giống bản gốc): không mô phỏng trễ hay tắc
+  nghẽn; chỉ đếm số hop.
+- `axon_scan = active` chưa có tác dụng (`neuron_block_run` chưa dùng).
+- `skip_idle_cores = 1` có thể đổi output khi neuron tự bắn được mà không cần
+  spike vào (leak ≥ 0 và ngưỡng 0, như model TEA).
+- Model MNIST trong repo là model tổng hợp (trọng số ngẫu nhiên); cần model
+  TEA đã huấn luyện để đo độ chính xác.
+- Simulator gốc in cảnh báo khi spike trùng hoặc packet rơi vào word đang xử
+  lý; bản này bỏ các spike đó y như bản gốc nhưng không in cảnh báo.
+
 ## Profiler
 
 Profiler đếm 10 loại sự kiện: `SRAM_READ`, `SRAM_WRITE`, `SCHED_READ`,
@@ -382,9 +451,9 @@ So với bản phác thảo ban đầu, chữ ký có hai chỗ khác:
 - `axon_spikes` là bitvec `uint64_t` (lấy thẳng từ `sched_read_current`),
   để AND với `row->conn` theo từng word.
 
-Hiện hàm vẫn là stub (`RANC_ERR_NOT_IMPLEMENTED`). Khi đó
-`tests/test_neuron_block.c` in `SKIP`, nhưng `make test` vẫn qua. Test này có
-sẵn ca 4 axon × 2 neuron với số liệu tính tay, dùng làm chuẩn cho T13.
+Hàm đã được A cài đặt ở T13 (`src/neuron_block.c`); `tests/test_neuron_block.c`
+kiểm tra ca 4 axon × 2 neuron với số liệu tính tay. Lưu ý: khóa `axon_scan`
+chưa được hàm này dùng (`active` cho kết quả và số đếm giống `all`).
 
 ## Module và phân công
 
@@ -405,8 +474,13 @@ sẵn ca 4 axon × 2 neuron với số liệu tính tay, dùng làm chuẩn cho 
 | Core controller | `core_controller.h/.c` | xong | T19 | B |
 | Router / NoC (XY) | `noc.h/.c` | xong | T22 | B |
 | Vòng lặp tick | `sim.h/.c` | xong, khớp bản gốc | T21/T24 | Chung |
+| Gom output + pooling | `output_collector.h/.c`, `additive_pooling.h/.c` | xong | T23 | A |
+| Dự đoán lớp (`--mnist`) | `predict.h/.c` | xong | T27 | B |
+| Benchmark CSV | `bench.h/.c` | xong | T28/T30 | B |
 | CLI | `src/main.c` | xong | T06 | Chung |
-| Test, benchmark, báo cáo | `tests/` | đang làm | | Chung |
+| Quét tham số, đồ thị | `scripts/sweep.py`, `scripts/plot.py` | xong | T35/T36 | B |
+| Kiểm chứng | `tests/test_sim.c`, `test_metrics.c`, `docs/kiem_chung.md` | xong | T32/T39 | B |
+| Demo | `scripts/demo.py` | xong | T43 | B |
 
 Header trong `include/` là "hợp đồng" giữa các module. Nếu sửa header thì
 ghi rõ trong mô tả PR.
@@ -424,6 +498,7 @@ fixtures/golden/      output chuẩn sinh bằng simulator RANC gốc
 scripts/              gen_fixture.py, gen_config1_model.py (sinh model có seed),
                       sweep.py (quét tham số), plot.py (vẽ đồ thị SVG)
 results/              benchmark.csv + plots/*.svg + README.md (nhận xét)
-docs/                 kiem_chung.md (đối chiếu bản gốc, công thức đếm)
+docs/                 kiem_chung.md (đối chiếu bản gốc, công thức đếm),
+                      bao_cao_phan_B.md (kết quả đo cho báo cáo)
 third_party/cjson/    cJSON v1.7.18
 ```
