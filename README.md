@@ -166,6 +166,18 @@ python scripts/gen_config1_model.py 1 build/config1_synth.json
 - `--first k`, `--images n`: chọn ảnh; không có `--ticks` thì chạy `n + 2` tick.
 - `--meta <file>`: đổi cách cắt ảnh (mặc định là meta của config 1).
 - Thêm `--bench results/x.csv --label ten` để ghi số đo vào bảng benchmark.
+- **Dự đoán lớp (T27):** khi model có output bus, mỗi ảnh được gom spike
+  bằng `OutputCollector` và cộng điểm bằng `AdditivePooling` (code của A),
+  in lớp dự đoán, nhãn và độ chính xác; ghi `<out>/predictions.csv`
+  (`image,label,prediction,correct,score_0..score_9`). Nhãn lấy từ
+  `--labels <file>` hoặc tự đoán từ tên file ảnh. `--latency L` (mặc định 2
+  = số lớp của config 1): spike của ảnh k ra output bus ở tick k + L.
+- Với model tổng hợp, độ chính xác chỉ ở mức đoán bừa (200 ảnh đầu: 12,5%).
+  Để có độ chính xác thật, A cần xuất model TEA config 1 đã huấn luyện ra
+  `input.json` (cùng định dạng `rancutils.teaconversion`: 4 core 256×64 ở
+  hàng y = 0, 1 core 256×250 ở (0,1), output bus (0,2) × 250, axons
+  `[0,1]*128`, weights `[1,-1,1,-1]`, ngưỡng 0, leak = bias làm tròn); chạy
+  lại lệnh trên với `--model` là file đó, không cần sửa code.
 - **Lưu ý:** `gen_config1_model.py` tạo trọng số ngẫu nhiên có seed, **không
   phải model đã huấn luyện**. Model này đủ để chạy cả đường ống và đo số phép
   toán/load/store (các số đếm chỉ phụ thuộc kích thước và số spike). Muốn

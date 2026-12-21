@@ -144,6 +144,13 @@ static int sched_idle(const scheduler *s)
 int sim_run_fp(ranc_grid *g, const ranc_config *cfg, profiler_t *prof,
                const ranc_model *model, uint64_t ticks, FILE *out_fp)
 {
+    return sim_run_hook(g, cfg, prof, model, ticks, out_fp, NULL, NULL);
+}
+
+int sim_run_hook(ranc_grid *g, const ranc_config *cfg, profiler_t *prof,
+                 const ranc_model *model, uint64_t ticks, FILE *out_fp,
+                 sim_tick_hook hook, void *ctx)
+{
     const ranc_core *ob;
     output_bus bus;
     uint32_t i, n;
@@ -167,7 +174,12 @@ int sim_run_fp(ranc_grid *g, const ranc_config *cfg, profiler_t *prof,
                 sched_advance(&g->cores[i].sched);
             }
         }
-        rc = write_output_line(&bus, ob, out_fp);
+        if (hook != NULL && t > 1) {
+            rc = hook(ctx, &bus, t - 1);
+        }
+        if (rc == RANC_OK) {
+            rc = write_output_line(&bus, ob, out_fp);
+        }
         if (rc == RANC_OK) {
             rc = inject(g, cfg, model, t, &bus);
         }
@@ -192,6 +204,13 @@ int sim_run_fp(ranc_grid *g, const ranc_config *cfg, profiler_t *prof,
 int sim_run(ranc_grid *g, const ranc_config *cfg, profiler_t *prof,
             const ranc_model *model, uint64_t ticks, const char *out_dir)
 {
+    return sim_run_dir_hook(g, cfg, prof, model, ticks, out_dir, NULL, NULL);
+}
+
+int sim_run_dir_hook(ranc_grid *g, const ranc_config *cfg, profiler_t *prof,
+                     const ranc_model *model, uint64_t ticks,
+                     const char *out_dir, sim_tick_hook hook, void *ctx)
+{
     char path[1024];
     FILE *fp;
     int rc;
@@ -210,7 +229,7 @@ int sim_run(ranc_grid *g, const ranc_config *cfg, profiler_t *prof,
     if (fp == NULL) {
         return RANC_ERR_IO;
     }
-    rc = sim_run_fp(g, cfg, prof, model, ticks, fp);
+    rc = sim_run_hook(g, cfg, prof, model, ticks, fp, hook, ctx);
     if (fclose(fp) != 0 && rc == RANC_OK) {
         rc = RANC_ERR_IO;
     }
