@@ -7,6 +7,7 @@
 #include "grid.h"
 #include "model_json.h"
 #include "output_bus.h"
+#include "output_collector.h"
 #include "profiler.h"
 #include "ranc_config.h"
 
@@ -42,7 +43,15 @@ int sim_run_fp(ranc_grid *g, const ranc_config *cfg, profiler_t *prof,
  * vi file nay rat lon. */
 int sim_run(ranc_grid *g, const ranc_config *cfg, profiler_t *prof,
             const ranc_model *model, uint64_t ticks, const char *out_dir);
-
+int sim_run_fp_with_collector(
+    ranc_grid *g,
+    const ranc_config *cfg,
+    profiler_t *prof,
+    const ranc_model *model,
+    uint64_t ticks,
+    FILE *out_fp,
+    output_collector *collector
+);
 /* Tao thu muc, ke ca cac thu muc cha (nhu mkdir -p); da ton tai thi OK. */
 int sim_make_dir(const char *path);
 
