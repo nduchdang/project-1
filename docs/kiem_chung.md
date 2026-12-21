@@ -44,6 +44,28 @@ thật; số liệu trong `results/benchmark.csv` cũng khớp (ví dụ 20 tick
 `tests/test_bench.c` kiểm tra tổng `events.csv` = `summary.csv` cho cả 10 sự
 kiện.
 
+`tests/test_metrics.c` lặp lại toàn bộ bảng công thức trên **10 cấu hình**
+(mặc định; A = 64 và 1024; N = 64 và 700; bits = 14; `writeback = potential`;
+`row_scan = used`; kết hợp used + potential + bits 12; T = 32). Với mỗi cấu
+hình: mọi dòng của bảng đều khớp, và tổng `events.csv` = tổng profiler cho cả
+10 sự kiện.
+
+### Số hop của mạng hình dạng config 1 (tính tay)
+
+`test_config1_hops_by_hand` dựng tay mạng 4 core lớp 1 `(j,0)` → core lớp 2
+`(0,1)` → output bus `(0,2)`, mỗi spike vào làm đúng một neuron mỗi lớp bắn.
+Bơm k = (3, 1, 4, 2) spike vào core j = 0..3. Mỗi spike vào core j đi:
+
+| Chặng | Số hop |
+| --- | --- |
+| router (0,0) → core (j,0) (packet đầu vào) | j |
+| core (j,0) → core (0,1) | j + 1 |
+| core (0,1) → output bus (0,2) | 1 |
+
+Tổng hop = Σ k_j (2j + 2) = 3·2 + 1·4 + 4·6 + 2·8 = 50; PKT_SEND = PKT_DELIVER
+= 10 + 10 + 10 = 30; SCHED_WRITE = 20 (10 vào lớp 1, 10 vào lớp 2); output
+bus nhận 10. Simulator cho đúng các số này.
+
 ## 3. Giới hạn đã biết
 
 - NoC giao packet ngay trong tick (giống bản gốc); không mô phỏng trễ hay tắc
@@ -52,5 +74,8 @@ kiện.
   được tính vào `PKT_SEND/HOP/DELIVER`.
 - `axon_scan = active` chưa được `neuron_block_run` (A) dùng.
 - `skip_idle_cores = 1` có thể đổi output (xem `results/README.md`).
-- Model MNIST trong repo là model tổng hợp; đo độ chính xác cần model TEA đã
-  huấn luyện (phần của A) và bước pooling/dự đoán lớp (T23, A).
+- Model MNIST trong repo là model tổng hợp; độ chính xác đo được (12,5% trên
+  200 ảnh) chỉ ở mức đoán bừa. Đo độ chính xác thật cần model TEA config 1 đã
+  huấn luyện (phần của A). Bước dự đoán (`--mnist` → `predictions.csv`) đã
+  nối với OutputCollector + AdditivePooling của A và có test
+  (`tests/test_predict.c`).
