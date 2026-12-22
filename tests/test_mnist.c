@@ -209,6 +209,15 @@ int main(void)
     printf("       REAL MNIST DATASET TEST\n");
     printf("====================================\n\n");
 
+    {
+        FILE *probe = fopen(TRAIN_IMAGES, "rb");
+        if (probe == NULL) {
+            printf("  SKIP: khong thay %s\n", TRAIN_IMAGES);
+            return 0;
+        }
+        fclose(probe);
+    }
+
     printf("---- TRAIN DATASET ----\n");
 
     test_real_image(

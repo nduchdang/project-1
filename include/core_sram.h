@@ -27,6 +27,12 @@ void core_sram_free(core_sram *s);
 int core_sram_read(core_sram *s, uint32_t row, uint64_t *out);
 int core_sram_write(core_sram *s, uint32_t row, const uint64_t *in);
 
+/* Ghi mot phan dong: 'width' bit thap (1..32) cua 'value' vao dong 'row',
+ * bat dau tu bit 'off'. Dem SRAM_WRITE voi dung 'width' bit (dung cho
+ * writeback = potential: chi ghi truong v). Loi -> khong ghi, khong dem. */
+int core_sram_write_bits(core_sram *s, uint32_t row, uint32_t off,
+                         uint32_t width, uint32_t value);
+
 /* Truy cap truc tiep de nap du lieu ban dau: KHONG dem su kien.
  * Tra NULL neu row ngoai mien. */
 uint64_t *core_sram_row_mut(core_sram *s, uint32_t row);

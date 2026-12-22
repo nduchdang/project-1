@@ -12,6 +12,7 @@
 CC       ?= gcc
 CFLAGS   ?= -std=c11 -O2 -g
 LDFLAGS  ?=
+LDLIBS   ?= -lm
 WARN     := -std=c11 -Wall -Wextra -Werror -pedantic
 CPPFLAGS := -Iinclude -Ithird_party/cjson
 BUILD    ?= build
@@ -40,7 +41,7 @@ SIM       := $(BUILD)/ranc_sim$(EXE)
 
 # Ghi lai bo co hien tai; neu khac lan truoc thi file nay doi -> build lai.
 FLAGS_STAMP := $(BUILD)/.flags
-FLAGS_NOW   := $(CC) $(CPPFLAGS) $(ALL_CFLAGS) $(LDFLAGS)
+FLAGS_NOW   := $(CC) $(CPPFLAGS) $(ALL_CFLAGS) $(LDFLAGS) $(LDLIBS)
 $(shell mkdir -p $(BUILD) && (echo '$(FLAGS_NOW)' | cmp -s - $(FLAGS_STAMP) \
         || echo '$(FLAGS_NOW)' > $(FLAGS_STAMP)))
 
@@ -53,7 +54,7 @@ export ASAN_OPTIONS  := halt_on_error=1
 all: $(SIM)
 
 $(SIM): $(MAIN_OBJ) $(LIB_OBJS)
-	$(CC) $(ALL_CFLAGS) $^ $(LDFLAGS) -o $@
+	$(CC) $(ALL_CFLAGS) $^ $(LDFLAGS) $(LDLIBS) -o $@
 
 $(BUILD)/obj/%.o: src/%.c $(HEADERS) $(FLAGS_STAMP)
 	@mkdir -p $(dir $@)
@@ -65,7 +66,7 @@ $(BUILD)/obj/cJSON.o: third_party/cjson/cJSON.c third_party/cjson/cJSON.h $(FLAG
 
 $(BUILD)/tests/%$(EXE): tests/%.c $(LIB_OBJS) $(HEADERS) $(FLAGS_STAMP)
 	@mkdir -p $(dir $@)
-	$(CC) $(CPPFLAGS) $(ALL_CFLAGS) $< $(LIB_OBJS) $(LDFLAGS) -o $@
+	$(CC) $(CPPFLAGS) $(ALL_CFLAGS) $< $(LIB_OBJS) $(LDFLAGS) $(LDLIBS) -o $@
 
 # make test build ca build/ranc_sim, chay moi test C roi tests/test_cli.sh.
 test: $(SIM) $(TEST_BINS)

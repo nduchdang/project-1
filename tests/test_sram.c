@@ -124,6 +124,45 @@ static void test_read_write_counted(void)
     prof_free(&p);
 }
 
+/* Ghi mot phan dong: chi doi dung cac bit [off, off+width), dem width bit. */
+static void test_write_bits(void)
+{
+    ranc_config cfg;
+    core_sram s;
+    profiler_t p;
+    uint64_t out[6];
+    uint64_t *raw;
+    ranc_config_default(&cfg);
+    CHECK_EQ(prof_init(&p, 1), RANC_OK);
+    CHECK_EQ(core_sram_init(&s, &cfg, &p, 0), RANC_OK);
+
+    raw = core_sram_row_mut(&s, 2);
+    CHECK(raw != NULL);
+    if (raw != NULL) {
+        raw[3] = ~(uint64_t)0; /* bit 192..255 = 1 */
+        raw[4] = ~(uint64_t)0; /* bit 256..319 = 1 */
+    }
+    /* truong v mac dinh: bit 256..264 (9 bit); ghi -3 = 0x1FD */
+    CHECK_EQ(core_sram_write_bits(&s, 2, 256, 9, 0x1FDu), RANC_OK);
+    CHECK_EQ(core_sram_read(&s, 2, out), RANC_OK);
+    CHECK_EQ(bitvec_get_bits(out, 256, 9), 0x1FD);
+    CHECK_EQ(bitvec_get(out, 255), 1);  /* khong dung bit ben canh */
+    CHECK_EQ(bitvec_get(out, 265), 1);
+    CHECK_EQ(prof_total_count(&p, PROF_SRAM_WRITE), 1);
+    CHECK_EQ(prof_total_bits(&p, PROF_SRAM_WRITE), 9);
+
+    /* loi: khong ghi, khong dem */
+    CHECK_EQ(core_sram_write_bits(&s, 256, 0, 9, 0), RANC_ERR_RANGE);
+    CHECK_EQ(core_sram_write_bits(&s, 2, 360, 9, 0), RANC_ERR_RANGE);
+    CHECK_EQ(core_sram_write_bits(&s, 2, 0, 0, 0), RANC_ERR_RANGE);
+    CHECK_EQ(core_sram_write_bits(&s, 2, 0, 33, 0), RANC_ERR_RANGE);
+    CHECK_EQ(core_sram_write_bits(NULL, 2, 0, 9, 0), RANC_ERR_ARG);
+    CHECK_EQ(prof_total_count(&p, PROF_SRAM_WRITE), 1);
+
+    core_sram_free(&s);
+    prof_free(&p);
+}
+
 int main(void)
 {
     printf("test_sram\n");
@@ -133,5 +172,6 @@ int main(void)
     RUN(test_capacity_sweep);
     RUN(test_errors_not_counted);
     RUN(test_read_write_counted);
+    RUN(test_write_bits);
     return TEST_RESULT();
 }

@@ -12,9 +12,13 @@ Trạng thái hiện tại:
   scheduler, lưới core và output bus.
 - **T08**: nạp model `input.json` (định dạng RANC gốc) và `model_meta.json`.
 - **T11**: ánh xạ ảnh MNIST 784 pixel thành packet đầu vào cho config 1.
-
-Các khối xử lý còn lại vẫn là stub, trả `RANC_ERR_NOT_IMPLEMENTED`
-(xem `src/stubs.c`).
+- **T13**: neuron block (A).
+- **T19**: core controller: đọc scheduler, quét dòng CSRAM, gọi neuron block,
+  gửi spike, ghi lại dòng.
+- **T22**: NoC định tuyến XY (X trước, Y sau), đếm packet/hop.
+- **T24**: vòng lặp tick `sim_run`, ghi `output.txt`, `summary.csv`,
+  `events.csv`. Output **giống hệt simulator RANC gốc** trên các input
+  trong `fixtures/` (xem `fixtures/golden/README.md`).
 
 ## Build và test
 
@@ -59,8 +63,38 @@ ranc_sim: cau hinh configs/default.json
   chien luoc      : row_scan=all axon_scan=all writeback=full_row skip_idle_cores=0
   mo phong        : 16 tick, ket qua -> build/out
 model_json_load: bo qua (khong co --model, luoi rong)
-sim_run: not implemented
+sim_run: ok
+tong ket (build/out/summary.csv):
+  SRAM_READ    count = 49152        bits = 18087936       bytes = 2260992.000
+  ...
 ```
+
+Thư mục `--out` (mặc định `build/out`) chứa:
+
+| File | Nội dung |
+| --- | --- |
+| `output.txt` | mỗi tick một dòng, mỗi cổng output bus một số 0/1 + dấu cách (giống file output của RANC gốc, trừ BOM UTF-8 ở đầu file gốc). Dòng 1 toàn 0; dòng t+1 là spike sinh ra ở tick t |
+| `summary.csv` | tổng từng sự kiện: `event,count,bits,bytes` |
+| `events.csv` | mỗi lần đếm một dòng: `tick,core,event,count,bits,bytes` (rất lớn; tắt bằng `--no-events`). Tick 0 = packet bơm trước tick 1 |
+| `per_core.csv` | tổng theo từng (core, sự kiện): `core,x,y,event,count,bits,bytes` (12 × 10 dòng với lưới 4 × 3) |
+
+`--bench <file> --label <tên>` thêm **một dòng** vào file CSV benchmark (tạo
+tiêu đề nếu file chưa có), gồm:
+
+- `label` và mọi tham số cấu hình (`num_neurons` … `skip_idle_cores`), `ticks`;
+- kích thước suy ra: `row_bits`, `sram_rows`, `packet_bits`;
+- `<SỰ_KIỆN>_count`, `<SỰ_KIỆN>_bits` cho cả 10 sự kiện;
+- 4 nhóm để vẽ đồ thị:
+
+| Nhóm | Gồm |
+| --- | --- |
+| `load` | `SRAM_READ` + `SCHED_READ` |
+| `store` | `SRAM_WRITE` + `SCHED_WRITE` + `SCHED_CLEAR` |
+| `compute` | `OP_AND` + `OP_ADD` |
+| `comm` | `PKT_SEND` + `PKT_HOP` + `PKT_DELIVER` |
+
+Đối soát: tổng từng sự kiện trong `events.csv` = `summary.csv` = cột tương ứng
+trong dòng benchmark (`tests/test_bench.c` kiểm tra).
 
 Mã thoát:
 
@@ -69,7 +103,7 @@ Mã thoát:
 | 0 | thành công |
 | 1 | lỗi cấu hình, khởi tạo hoặc mô phỏng |
 | 2 | sai tham số dòng lệnh |
-| 3 | chạy tới một hàm chưa cài đặt (`not implemented`) |
+| 3 | chạy tới một hàm chưa cài đặt (`not implemented`); hiện không còn hàm nào như vậy |
 
 Thí nghiệm với SRAM nhỏ hơn thì dùng `--set`. Chương trình chỉ **cảnh báo**,
 không coi đây là lỗi:
@@ -91,7 +125,7 @@ Nạp model:
 $ ./build/ranc_sim --model fixtures/two_core.json
   ...
 model_json_load: ok (2 core, 4 packet trong 3 tick, output bus (0,2) x 2)
-sim_run: not implemented
+sim_run: ok
 
 $ ./build/ranc_sim --model fixtures/bad_range.json
   ...
@@ -99,7 +133,48 @@ loi: model_json_load that bai: out of range (ma -2)
      core (0,0) neuron 0: gia tri vuot do rong 9 bit (co dau: [-256, 255])
 ```
 
-## Cấu hình (`configs/default.json`)
+## Quét tham số và vẽ đồ thị (T35/T36)
+
+```sh
+make
+python scripts/sweep.py      # ~8 phút; --quick để chạy ít điểm hơn
+```
+
+Ghi `results/benchmark.csv` và `results/plots/*.svg` (A, N, bits, dung lượng
+SRAM, chiến lược). Chỉ cần Python 3, không cần thư viện ngoài. Nhận xét kết
+quả: `results/README.md`; kiểm chứng: `docs/kiem_chung.md`.
+
+## Chạy ảnh MNIST (T26/T27)
+
+```sh
+# 1. Tải tập test MNIST (thư mục data/mnist bị gitignore)
+mkdir -p data/mnist && cd data/mnist
+curl -LO https://ossci-datasets.s3.amazonaws.com/mnist/t10k-images-idx3-ubyte.gz
+curl -LO https://ossci-datasets.s3.amazonaws.com/mnist/t10k-labels-idx1-ubyte.gz
+gzip -d *.gz && cd ../..
+
+# 2. Model hình dạng config 1 (4 core 256x64 -> 1 core 256x250 -> output bus 250)
+python scripts/gen_config1_model.py 1 build/config1_synth.json
+
+# 3. Chạy 3 ảnh đầu: ảnh k -> packet ở tick k, kết quả ở dòng k+3 của output.txt
+./build/ranc_sim --model build/config1_synth.json \
+                 --mnist data/mnist/t10k-images-idx3-ubyte --images 3 --out build/mnist
+```
+
+- `--mnist` ánh xạ ảnh thành packet theo config 1 (`input_map.h`): lát cắt
+  `[176j, 176j+256)` vào core `(j, 0)`, pixel ≥ 128 thì có spike.
+- `--first k`, `--images n`: chọn ảnh; không có `--ticks` thì chạy `n + 2` tick.
+- `--meta <file>`: đổi cách cắt ảnh (mặc định là meta của config 1).
+- Thêm `--bench results/x.csv --label ten` để ghi số đo vào bảng benchmark.
+- **Lưu ý:** `gen_config1_model.py` tạo trọng số ngẫu nhiên có seed, **không
+  phải model đã huấn luyện**. Model này đủ để chạy cả đường ống và đo số phép
+  toán/load/store (các số đếm chỉ phụ thuộc kích thước và số spike). Muốn
+  đo độ chính xác thì cần model huấn luyện bằng TEA (phần của A) xuất ra
+  `input.json` cùng định dạng.
+- Đã đối chiếu: 3 ảnh đầu của tập test qua model trên cho `output.txt` giống
+  từng byte với simulator RANC gốc chạy cùng model + packet.
+
+
 
 Config được áp theo thứ tự: giá trị mặc định → file JSON → từng `--set`.
 Khóa lạ hoặc giá trị sai thì báo lỗi, và cấu hình giữ nguyên như trước.
@@ -164,7 +239,9 @@ Mọi số đếm đều tính bằng **bit**. Chỉ khi xuất CSV mới đổi
 | `SCHED_CLEAR` | `sched_clear_current` | 1 | A (256) |
 | `OP_AND` | `neuron_block_run` | 1 mỗi neuron | A (256) |
 | `OP_ADD` | `neuron_block_run` | số axon tích cực + 1 (leak) | số phép × `bits` (9) |
-| `PKT_SEND`, `PKT_HOP`, `PKT_DELIVER` | `noc_send` | 1 | (T22) |
+| `PKT_SEND` | `noc_send` (ô nguồn) | 1 | `noc_packet_bits` = 2·bits + log2 A + log2 T (30) |
+| `PKT_HOP` | `noc_send` (ô packet vừa rời khỏi) | 1 mỗi liên kết, \|dx\|+\|dy\| mỗi packet | 30 |
+| `PKT_DELIVER` | `noc_send` (ô đích, kể cả output bus) | 1 | 30 |
 
 Những thứ **không** được đếm:
 
@@ -312,18 +389,12 @@ sẵn ca 4 axon × 2 neuron với số liệu tính tay, dùng làm chuẩn cho 
 | Nạp model + meta | `model_json.h/.c` | xong | T08 | B |
 | Ánh xạ ảnh → packet | `input_map.h/.c` | xong | T11 | B |
 | Tiện ích JSON | `json_util.h/.c` | xong | T08 | B |
-| Neuron block | `neuron_block.h` → `neuron_block_run` | stub (đã chốt hợp đồng) | T13 | A |
-| Core controller | `core_controller.h` → `core_controller_tick` | stub | T19 | B |
-| Router / NoC (XY) | `noc.h` → `noc_send` | stub | T22 | B |
-| Vòng lặp tick | `sim.h` → `sim_run` | stub | T21/T24 | Chung |
+| Neuron block | `neuron_block.h/.c` | xong | T13 | A |
+| Core controller | `core_controller.h/.c` | xong | T19 | B |
+| Router / NoC (XY) | `noc.h/.c` | xong | T22 | B |
+| Vòng lặp tick | `sim.h/.c` | xong, khớp bản gốc | T21/T24 | Chung |
 | CLI | `src/main.c` | xong | T06 | Chung |
 | Test, benchmark, báo cáo | `tests/` | đang làm | | Chung |
-
-Khi làm thật một stub:
-
-1. Chuyển hàm đó từ `src/stubs.c` sang file riêng (ví dụ `src/noc.c`).
-2. Viết `tests/test_<module>.c`.
-3. Bỏ dòng tương ứng trong test `stubs_link_and_report` (`tests/test_grid.c`).
 
 Header trong `include/` là "hợp đồng" giữa các module. Nếu sửa header thì
 ghi rõ trong mô tả PR.
@@ -332,10 +403,15 @@ ghi rõ trong mô tả PR.
 
 ```text
 include/              header công khai (hợp đồng giữa các module)
-src/                  mã nguồn; stubs.c chứa các hàm chưa làm
+src/                  mã nguồn
 tests/                test_*.c (mỗi file một chương trình), test_util.h (CHECK, CHECK_EQ, RUN),
                       test_cli.sh (chạy build/ranc_sim)
 configs/              default.json
-fixtures/             dữ liệu cho test: two_core.json, model_meta.json, bad_*.json
+fixtures/             dữ liệu cho test: two_core.json, rand_s*.json, model_meta.json, bad_*.json
+fixtures/golden/      output chuẩn sinh bằng simulator RANC gốc
+scripts/              gen_fixture.py, gen_config1_model.py (sinh model có seed),
+                      sweep.py (quét tham số), plot.py (vẽ đồ thị SVG)
+results/              benchmark.csv + plots/*.svg + README.md (nhận xét)
+docs/                 kiem_chung.md (đối chiếu bản gốc, công thức đếm)
 third_party/cjson/    cJSON v1.7.18
 ```

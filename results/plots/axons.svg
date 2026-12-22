@@ -1,0 +1,50 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='720' height='440' viewBox='0 0 720 440' role='img'>
+<title>Load / store / compute theo so axon</title>
+<rect width='100%' height='100%' fill='#ffffff'/>
+<text x='80' y='26' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='16' font-weight='600' fill='#191919'>Load / store / compute theo so axon</text>
+<text x='80' y='46' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#666666'>N = 256; load va store gan trung nhau (doc + ghi ca dong); truc x theo log2</text>
+<line x1='80' x2='570' y1='384.0' y2='384.0' stroke='#b3b3b3' stroke-width='1'/>
+<text x='72' y='388.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='end'>0</text>
+<line x1='80' x2='570' y1='311.5' y2='311.5' stroke='#e6e6e6' stroke-width='1'/>
+<text x='72' y='315.5' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='end'>20M</text>
+<line x1='80' x2='570' y1='239.0' y2='239.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='72' y='243.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='end'>40M</text>
+<line x1='80' x2='570' y1='166.5' y2='166.5' stroke='#e6e6e6' stroke-width='1'/>
+<text x='72' y='170.5' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='end'>60M</text>
+<line x1='80' x2='570' y1='94.0' y2='94.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='72' y='98.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='end'>80M</text>
+<text x='16' y='239.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' transform='rotate(-90 16 239.0)' text-anchor='middle'>so bit (tong ca lan chay)</text>
+<text x='80.0' y='402' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>64</text>
+<text x='202.5' y='402' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>128</text>
+<text x='325.0' y='402' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>256</text>
+<text x='447.5' y='402' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>512</text>
+<text x='570.0' y='402' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>1024</text>
+<text x='325.0' y='428' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>so axon moi core (A)</text>
+<rect x='80' y='63' width='14' height='3' rx='1.5' fill='#257de0'/>
+<text x='99' y='68' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919'>load</text>
+<rect x='151' y='63' width='14' height='3' rx='1.5' fill='#f47230'/>
+<text x='170' y='68' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919'>store</text>
+<rect x='229' y='63' width='14' height='3' rx='1.5' fill='#00b894'/>
+<text x='248' y='68' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919'>compute</text>
+<polyline fill='none' stroke='#257de0' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' points='80.0,348.4 202.5,335.1 325.0,308.7 447.5,256.0 570.0,150.8'/>
+<circle cx='80.0' cy='348.4' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>load, so axon moi core (A) = 64: 9,813,760 bit</title></circle>
+<circle cx='202.5' cy='335.1' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>load, so axon moi core (A) = 128: 13,488,640 bit</title></circle>
+<circle cx='325.0' cy='308.7' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>load, so axon moi core (A) = 256: 20,782,080 bit</title></circle>
+<circle cx='447.5' cy='256.0' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>load, so axon moi core (A) = 512: 35,312,640 bit</title></circle>
+<circle cx='570.0' cy='150.8' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>load, so axon moi core (A) = 1024: 64,317,440 bit</title></circle>
+<polyline fill='none' stroke='#f47230' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' points='80.0,348.4 202.5,335.1 325.0,308.7 447.5,256.0 570.0,150.8'/>
+<circle cx='80.0' cy='348.4' r='4' fill='#f47230' stroke='#ffffff' stroke-width='2'><title>store, so axon moi core (A) = 64: 9,813,912 bit</title></circle>
+<circle cx='202.5' cy='335.1' r='4' fill='#f47230' stroke='#ffffff' stroke-width='2'><title>store, so axon moi core (A) = 128: 13,488,792 bit</title></circle>
+<circle cx='325.0' cy='308.7' r='4' fill='#f47230' stroke='#ffffff' stroke-width='2'><title>store, so axon moi core (A) = 256: 20,782,232 bit</title></circle>
+<circle cx='447.5' cy='256.0' r='4' fill='#f47230' stroke='#ffffff' stroke-width='2'><title>store, so axon moi core (A) = 512: 35,312,792 bit</title></circle>
+<circle cx='570.0' cy='150.8' r='4' fill='#f47230' stroke='#ffffff' stroke-width='2'><title>store, so axon moi core (A) = 1024: 64,317,592 bit</title></circle>
+<polyline fill='none' stroke='#00b894' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' points='80.0,369.1 202.5,356.0 325.0,329.9 447.5,277.6 570.0,173.1'/>
+<circle cx='80.0' cy='369.1' r='4' fill='#00b894' stroke='#ffffff' stroke-width='2'><title>compute, so axon moi core (A) = 64: 4,118,227 bit</title></circle>
+<circle cx='202.5' cy='356.0' r='4' fill='#00b894' stroke='#ffffff' stroke-width='2'><title>compute, so axon moi core (A) = 128: 7,722,707 bit</title></circle>
+<circle cx='325.0' cy='329.9' r='4' fill='#00b894' stroke='#ffffff' stroke-width='2'><title>compute, so axon moi core (A) = 256: 14,931,667 bit</title></circle>
+<circle cx='447.5' cy='277.6' r='4' fill='#00b894' stroke='#ffffff' stroke-width='2'><title>compute, so axon moi core (A) = 512: 29,349,587 bit</title></circle>
+<circle cx='570.0' cy='173.1' r='4' fill='#00b894' stroke='#ffffff' stroke-width='2'><title>compute, so axon moi core (A) = 1024: 58,185,427 bit</title></circle>
+<text x='580' y='154.8' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919'><tspan font-weight='600'>store</tspan> 64.3M</text>
+<text x='580' y='182.8' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919'><tspan font-weight='600'>load</tspan> 64.3M</text>
+<text x='580' y='210.8' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919'><tspan font-weight='600'>compute</tspan> 58.2M</text>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='720' height='440' viewBox='0 0 720 440' role='img'>
+<title>So phep toan theo chien luoc (AND + ADD)</title>
+<rect width='100%' height='100%' fill='#ffffff'/>
+<text x='80' y='26' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='16' font-weight='600' fill='#191919'>So phep toan theo chien luoc (AND + ADD)</text>
+<text x='80' y='46' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#666666'>row_scan / writeback / skip_idle_cores; 10 anh MNIST, model config 1</text>
+<line x1='260.0' x2='260.0' y1='94' y2='410' stroke='#b3b3b3'/>
+<text x='260.0' y='426' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>0</text>
+<line x1='355.0' x2='355.0' y1='94' y2='410' stroke='#e6e6e6'/>
+<text x='355.0' y='426' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>100k</text>
+<line x1='450.0' x2='450.0' y1='94' y2='410' stroke='#e6e6e6'/>
+<text x='450.0' y='426' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>200k</text>
+<line x1='545.0' x2='545.0' y1='94' y2='410' stroke='#e6e6e6'/>
+<text x='545.0' y='426' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>300k</text>
+<line x1='640.0' x2='640.0' y1='94' y2='410' stroke='#e6e6e6'/>
+<text x='640.0' y='426' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>400k</text>
+<text x='252' y='119.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919' text-anchor='end'>all / full_row / khong bo qua</text>
+<path d='M260.0,100.0 h290.1 a4,4 0 0 1 4,4 v22.0 a4,4 0 0 1 -4,4 h-290.1 z' fill='#257de0'><title>all / full_row / khong bo qua: 309,570 phep</title></path>
+<text x='560.1' y='119.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666'>309.6k</text>
+<text x='252' y='157.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919' text-anchor='end'>all / full_row / bo qua core rong</text>
+<path d='M260.0,138.0 h232.0 a4,4 0 0 1 4,4 v22.0 a4,4 0 0 1 -4,4 h-232.0 z' fill='#257de0'><title>all / full_row / bo qua core rong: 248,400 phep</title></path>
+<text x='502.0' y='157.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666'>248.4k</text>
+<text x='252' y='195.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919' text-anchor='end'>all / potential / khong bo qua</text>
+<path d='M260.0,176.0 h290.1 a4,4 0 0 1 4,4 v22.0 a4,4 0 0 1 -4,4 h-290.1 z' fill='#257de0'><title>all / potential / khong bo qua: 309,570 phep</title></path>
+<text x='560.1' y='195.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666'>309.6k</text>
+<text x='252' y='233.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919' text-anchor='end'>all / potential / bo qua core rong</text>
+<path d='M260.0,214.0 h232.0 a4,4 0 0 1 4,4 v22.0 a4,4 0 0 1 -4,4 h-232.0 z' fill='#257de0'><title>all / potential / bo qua core rong: 248,400 phep</title></path>
+<text x='502.0' y='233.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666'>248.4k</text>
+<text x='252' y='271.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919' text-anchor='end'>used / full_row / khong bo qua</text>
+<path d='M260.0,252.0 h237.4 a4,4 0 0 1 4,4 v22.0 a4,4 0 0 1 -4,4 h-237.4 z' fill='#257de0'><title>used / full_row / khong bo qua: 254,130 phep</title></path>
+<text x='507.4' y='271.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666'>254.1k</text>
+<text x='252' y='309.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919' text-anchor='end'>used / full_row / bo qua core rong</text>
+<path d='M260.0,290.0 h217.3 a4,4 0 0 1 4,4 v22.0 a4,4 0 0 1 -4,4 h-217.3 z' fill='#257de0'><title>used / full_row / bo qua core rong: 232,920 phep</title></path>
+<text x='487.3' y='309.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666'>232.9k</text>
+<text x='252' y='347.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919' text-anchor='end'>used / potential / khong bo qua</text>
+<path d='M260.0,328.0 h237.4 a4,4 0 0 1 4,4 v22.0 a4,4 0 0 1 -4,4 h-237.4 z' fill='#257de0'><title>used / potential / khong bo qua: 254,130 phep</title></path>
+<text x='507.4' y='347.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666'>254.1k</text>
+<text x='252' y='385.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919' text-anchor='end'>used / potential / bo qua core rong</text>
+<path d='M260.0,366.0 h217.3 a4,4 0 0 1 4,4 v22.0 a4,4 0 0 1 -4,4 h-217.3 z' fill='#257de0'><title>used / potential / bo qua core rong: 232,920 phep</title></path>
+<text x='487.3' y='385.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666'>232.9k</text>
+</svg>

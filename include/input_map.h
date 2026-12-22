@@ -32,4 +32,16 @@ int input_map_images(ranc_model *m, const ranc_model_meta *meta,
                      const ranc_config *cfg, const uint8_t *images,
                      uint32_t num_px, uint32_t n, uint32_t first_tick);
 
+/* Doc n anh (tu anh 'first') trong file IDX anh cua MNIST
+ * (vd data/mnist/t10k-images-idx3-ubyte) thanh mang pixel uint8 lien tiep.
+ * *px do ham cap phat (goi free), *num_px = so pixel moi anh (784).
+ * Loi: RANC_ERR_IO (khong mo/doc duoc), RANC_ERR_RANGE (header sai,
+ * anh vuot qua so anh trong file), RANC_ERR_CAPACITY (het bo nho). */
+int input_map_load_idx(const char *path, uint32_t first, uint32_t n,
+                       uint8_t **px, uint32_t *num_px);
+
+/* Doc n nhan (0..9) tu file IDX nhan (vd t10k-labels-idx1-ubyte). */
+int input_map_load_idx_labels(const char *path, uint32_t first, uint32_t n,
+                              uint8_t *labels);
+
 #endif
