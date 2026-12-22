@@ -69,12 +69,38 @@ def y_axis(out, ymax, ylabel, x0, x1, y0, y1):
                % ((y0 + y1) / 2, FONT, TEXT2, (y0 + y1) / 2, escape(ylabel)))
 
 
-def line_chart(path, title, subtitle, xlabel, ylabel, xs, series):
-    """series: [(ten, [gia tri...])], x cach deu (gia tri x la nhan)."""
+def log_axis(out, lo, hi, ylabel, x0, x1, y0, y1):
+    """Truc y log10 tu 10^lo den 10^hi, moi vach mot luy thua cua 10."""
+    for e in range(lo, hi + 1):
+        y = y0 - (y0 - y1) * (e - lo) / (hi - lo)
+        out.append("<line x1='%d' x2='%d' y1='%.1f' y2='%.1f' stroke='%s' stroke-width='1'/>"
+                   % (x0, x1, y, y, GRID if e > lo else AXIS))
+        out.append("<text x='%d' y='%.1f' %s font-size='11' fill='%s' text-anchor='end'>%s</text>"
+                   % (x0 - 8, y + 4, FONT, TEXT2, fmt(10 ** e)))
+    out.append("<text x='16' y='%.1f' %s font-size='11' fill='%s' "
+               "transform='rotate(-90 16 %.1f)' text-anchor='middle'>%s</text>"
+               % ((y0 + y1) / 2, FONT, TEXT2, (y0 + y1) / 2, escape(ylabel)))
+
+
+def line_chart(path, title, subtitle, xlabel, ylabel, xs, series, unit="bit",
+               logy=False):
+    """series: [(ten, [gia tri...])], x cach deu (gia tri x la nhan).
+    logy: truc y log10 (moi gia tri phai > 0)."""
     x0, x1, y0, y1 = ML, W - MR, H - MB, MT + 10
     ymax = nice_max(max(max(v) for _, v in series))
     out = svg_open(title, subtitle)
-    y_axis(out, ymax, ylabel, x0, x1, y0, y1)
+    if logy:
+        lo = math.floor(math.log10(min(min(v) for _, v in series)))
+        hi = max(lo + 1, math.ceil(math.log10(max(max(v) for _, v in series))))
+        log_axis(out, lo, hi, ylabel, x0, x1, y0, y1)
+
+        def ypos(v):
+            return y0 - (y0 - y1) * (math.log10(v) - lo) / (hi - lo)
+    else:
+        y_axis(out, ymax, ylabel, x0, x1, y0, y1)
+
+        def ypos(v):
+            return y0 - (y0 - y1) * v / ymax
     # x so duong -> dat theo log2 (4, 8, 16, 64 KB cach dung ti le)
     try:
         lx = [math.log2(float(str(x).rstrip("KB"))) for x in xs]
@@ -97,15 +123,15 @@ def line_chart(path, title, subtitle, xlabel, ylabel, xs, series):
         lx += 19 + 7 * len(name) + 24
     ends = []
     for k, (name, vals) in enumerate(series):
-        pts = [(px[i], y0 - (y0 - y1) * v / ymax) for i, v in enumerate(vals)]
+        pts = [(px[i], ypos(v)) for i, v in enumerate(vals)]
         out.append("<polyline fill='none' stroke='%s' stroke-width='2' "
                    "stroke-linejoin='round' stroke-linecap='round' points='%s'/>"
                    % (SERIES[k], " ".join("%.1f,%.1f" % p for p in pts)))
         for i, (x, y) in enumerate(pts):
             out.append("<circle cx='%.1f' cy='%.1f' r='4' fill='%s' stroke='%s' stroke-width='2'>"
-                       "<title>%s, %s = %s: %s bit</title></circle>"
+                       "<title>%s, %s = %s: %s %s</title></circle>"
                        % (x, y, SERIES[k], SURFACE, escape(name), escape(xlabel),
-                          xs[i], "{:,}".format(int(vals[i]))))
+                          xs[i], "{:,}".format(round(vals[i], 2)), escape(unit)))
         ends.append([pts[-1][1], name, vals[-1]])
     # nhan cuoi duong, day ra neu chong nhau
     ends.sort()
