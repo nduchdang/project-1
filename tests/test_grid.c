@@ -152,18 +152,14 @@ static void stubs_link_and_report(void)
     ranc_grid g;
     output_bus bus;
     ranc_packet pkt = {-3, 1, 0, 0};
-    uint64_t axons[4] = {0};
     csram_row_t row;
-    uint8_t types[4] = {0};
-    bool fired = false;
 
     ranc_config_default(&cfg);
     CHECK_EQ(grid_init(&g, &cfg, NULL), RANC_OK);
     output_bus_init(&bus);
 
     csram_row_default(&row);
-    CHECK_EQ(neuron_block_run(&cfg, &row, axons, types, NULL, 0, &fired),
-             RANC_ERR_NOT_IMPLEMENTED);
+    
     CHECK_EQ(core_controller_tick(&g, &g.cores[0], &cfg, 1, &bus),
              RANC_ERR_NOT_IMPLEMENTED);
     CHECK_EQ(noc_send(&g, 3, &pkt), RANC_ERR_NOT_IMPLEMENTED);

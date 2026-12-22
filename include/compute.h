@@ -11,21 +11,11 @@
  * 1. Operation Counter
  * ========================================= */
 
-/*
- * MUL: Moi phep nhan thuc te +1.
- * ADD: Moi phep cong thuc te +1.
- * CMP: Moi phep so sanh thuc te +1.
- *
- * MAC = MUL + ADD.
- * Khong dem trung phep toan.
- */
-
 typedef struct {
     uint64_t mul_count;
     uint64_t add_count;
     uint64_t cmp_count;
 } OperationCounter;
-
 
 /* =========================================
  * 2. Compute Statistics
@@ -33,24 +23,41 @@ typedef struct {
 
 typedef struct {
     uint64_t compute_calls;
-
     OperationCounter operations;
-
 } ComputeStats;
 
+/* =========================================
+ * 3. Per-call and per-layer records
+ * ========================================= */
+
+typedef struct {
+    uint64_t call_id;
+    uint32_t layer_id;
+    OperationCounter operations;
+} ComputeCallRecord;
+
+typedef struct {
+    uint32_t layer_id;
+    uint64_t compute_calls;
+    OperationCounter operations;
+} ComputeLayerStats;
 
 /* =========================================
- * 3. Compute Engine
+ * 4. Compute Engine
  * ========================================= */
 
 typedef struct {
     ComputeStats stats;
 
+    ComputeCallRecord *records;
+    size_t record_count;
+    size_t record_capacity;
+
+    uint64_t next_call_id;
 } ComputeEngine;
 
-
 /* =========================================
- * 4. Compute Status
+ * 5. Compute Status
  * ========================================= */
 
 typedef enum {
@@ -66,80 +73,83 @@ typedef enum {
 } ComputeStatus;
 
 /* =========================================
- * 5. Compute Engine Initialization
+ * 6. Initialization and lifecycle
  * ========================================= */
 
-// Khoi tao Compute Engine
 void compute_init(ComputeEngine *engine);
 
-// Reset tat ca counters
 void compute_reset_stats(ComputeEngine *engine);
 
+/* Giai phong bo nho lich su compute call. */
+void compute_free(ComputeEngine *engine);
 
 /* =========================================
- * 6. Statistics API
+ * 7. Global statistics API
  * ========================================= */
 
-// Lay thong ke hien tai
 ComputeStatus compute_get_stats(
     const ComputeEngine *engine,
     ComputeStats *stats
 );
 
-// Tinh tong MUL + ADD
 uint64_t compute_total_arithmetic_ops(
     const ComputeEngine *engine
 );
 
-
 /* =========================================
- * 7. Operation Counter API
+ * 8. Per-call and per-layer API
  * ========================================= */
 
-// Dem phep nhan
+/*
+ * Ghi nhan mot compute call thanh cong.
+ * Ham cap nhat global stats va tao dung mot record.
+ */
+ComputeStatus compute_record_operations(
+    ComputeEngine *engine,
+    uint32_t layer_id,
+    uint64_t mul_count,
+    uint64_t add_count,
+    uint64_t cmp_count
+);
+
+/* Tim record theo call_id. */
+ComputeStatus compute_get_call_record(
+    const ComputeEngine *engine,
+    uint64_t call_id,
+    ComputeCallRecord *record
+);
+
+/* Tong hop tat ca call thuoc mot layer. */
+ComputeStatus compute_get_layer_stats(
+    const ComputeEngine *engine,
+    uint32_t layer_id,
+    ComputeLayerStats *stats
+);
+
+/* =========================================
+ * 9. Operation Counter API
+ * ========================================= */
+
 void compute_count_mul(
     ComputeEngine *engine,
     uint64_t count
 );
 
-// Dem phep cong
 void compute_count_add(
     ComputeEngine *engine,
     uint64_t count
 );
 
-// Dem phep so sanh
 void compute_count_cmp(
     ComputeEngine *engine,
     uint64_t count
 );
 
-
 /* =========================================
- * 8. Compute API
+ * 10. Dot Product API
  * ========================================= */
 
-/*
- * Dot product:
- *
- * output = sum(input[i] * weight[i])
- *
- * Dieu kien:
- * - Input va weight phai hop le.
- * - Input va weight phai cung so phan tu.
- * - Input va weight phai cung dtype.
- * - Chi ho tro INT8 va FLOAT32.
- *
- * Output:
- * - Tensor FLOAT32.
- * - ndim = 1.
- * - shape[0] = 1.
- *
- * Operation count voi N phan tu:
- * - MUL = N.
- * - ADD = N - 1 (N > 0).
- */
-
+/* API tuong thich nguoc: layer_id mac dinh = 0. */
 ComputeStatus compute_dot_product(
     ComputeEngine *engine,
     const Tensor *input,
@@ -147,4 +157,13 @@ ComputeStatus compute_dot_product(
     Tensor **output
 );
 
-#endif /* COMPUTE_H */
+/* API moi: co layer_id. */
+ComputeStatus compute_dot_product_ex(
+    ComputeEngine *engine,
+    uint32_t layer_id,
+    const Tensor *input,
+    const Tensor *weight,
+    Tensor **output
+);
+
+#endif

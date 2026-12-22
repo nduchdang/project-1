@@ -15,14 +15,6 @@
 #include "ranc_status.h"
 #include "test_util.h"
 
-static int implemented = 1;
-
-static void skip(const char *name)
-{
-    implemented = 0;
-    printf("  SKIP: %s\n", name);
-}
-
 static void setup_cfg(ranc_config *cfg, uint32_t reset_type)
 {
     ranc_config_default(cfg);
@@ -341,9 +333,6 @@ int main(void)
     RUN(test_negative_linear_reset);
     RUN(test_invalid_active_axon_type);
     RUN(test_voltage_out_of_range);
-
-    if (!implemented)
-        printf("  (mot so test bi SKIP)\n");
 
     return TEST_RESULT();
 }

@@ -1,3 +1,4 @@
+
 #include "compute_wrapper.h"
 
 #include <stdint.h>
@@ -8,8 +9,7 @@
 
 static ComputeStatus compute_map_tea_status(TeaStatus status)
 {
-    switch (status)
-    {
+    switch (status) {
         case TEA_SUCCESS:
             return COMPUTE_OK;
 
@@ -32,17 +32,18 @@ static ComputeStatus compute_map_tea_status(TeaStatus status)
     }
 }
 
-
 /* =========================================
- * 2. Complete TeaLayer Execution
+ * 2. TeaLayer Execution with Layer ID
  * ========================================= */
 
-ComputeStatus compute_run_tea_layer(
+ComputeStatus compute_run_tea_layer_ex(
     ComputeEngine *engine,
+    uint32_t layer_id,
     const TeaLayer *layer,
     const Tensor *input,
     const Tensor *connections,
-    Tensor **output)
+    Tensor **output
+)
 {
     TeaStatus tea_status;
 
@@ -54,27 +55,22 @@ ComputeStatus compute_run_tea_layer(
     uint64_t input_size;
     uint64_t output_size;
 
+    ComputeStatus record_status;
+
     if (engine == NULL ||
         layer == NULL ||
         input == NULL ||
         connections == NULL ||
-        output == NULL)
-    {
+        output == NULL) {
         return COMPUTE_ERR_NULL;
     }
 
     *output = NULL;
 
-    /*
-     * Validate dimensions before calculating statistics.
-     * tea_layer_forward performs the complete validation.
-     */
-
     if (input->ndim != 2 ||
         input->shape[0] <= 0 ||
         input->shape[1] <= 0 ||
-        layer->config.output_size == 0)
-    {
+        layer->config.output_size == 0) {
         return COMPUTE_ERR_INVALID_INPUT;
     }
 
@@ -85,7 +81,6 @@ ComputeStatus compute_run_tea_layer(
     /*
      * Execute TeaLayer exactly once.
      */
-
     tea_status = tea_layer_forward(
         layer,
         input,
@@ -93,13 +88,12 @@ ComputeStatus compute_run_tea_layer(
         output
     );
 
-    if (tea_status != TEA_SUCCESS)
-    {
+    if (tea_status != TEA_SUCCESS) {
         return compute_map_tea_status(tea_status);
     }
 
     /*
-     * Count operations according to the current
+     * Operation estimates according to the existing
      * TeaLayer C implementation.
      *
      * Effective weights:
@@ -130,21 +124,50 @@ ComputeStatus compute_run_tea_layer(
         (2 * input_size * output_size) +
         (batch_size * output_size);
 
-    if (layer->config.use_bias)
-    {
+    if (layer->config.use_bias) {
         add_count += batch_size * output_size;
     }
 
     /*
-     * Update statistics only after successful execution.
-     * This avoids recording incomplete computations.
+     * Record exactly once after successful TeaLayer execution.
+     * If recording fails, discard the output to avoid returning
+     * a successful but unprofiled compute call.
      */
+    record_status = compute_record_operations(
+        engine,
+        layer_id,
+        mul_count,
+        add_count,
+        cmp_count
+    );
 
-    engine->stats.compute_calls++;
-
-    compute_count_mul(engine, mul_count);
-    compute_count_add(engine, add_count);
-    compute_count_cmp(engine, cmp_count);
+    if (record_status != COMPUTE_OK) {
+        tensor_free(*output);
+        *output = NULL;
+        return record_status;
+    }
 
     return COMPUTE_OK;
+}
+
+/* =========================================
+ * 3. Backward-compatible API
+ * ========================================= */
+
+ComputeStatus compute_run_tea_layer(
+    ComputeEngine *engine,
+    const TeaLayer *layer,
+    const Tensor *input,
+    const Tensor *connections,
+    Tensor **output
+)
+{
+    return compute_run_tea_layer_ex(
+        engine,
+        0,
+        layer,
+        input,
+        connections,
+        output
+    );
 }
