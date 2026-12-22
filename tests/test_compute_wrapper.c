@@ -1,4 +1,3 @@
-
 #include <stdio.h>
 #include <stdint.h>
 
@@ -12,9 +11,6 @@
  * 1. Helper Functions
  * ========================================= */
 
-/*
- * Tao Tensor 2 chieu FLOAT32.
- */
 static Tensor *create_tensor_2d(
     int rows,
     int cols,
@@ -42,9 +38,6 @@ static Tensor *create_tensor_2d(
 }
 
 
-/*
- * Tao Tensor 1 chieu FLOAT32.
- */
 static Tensor *create_tensor_1d(
     int size,
     const float *values)
@@ -71,9 +64,6 @@ static Tensor *create_tensor_1d(
 }
 
 
-/*
- * So sanh FLOAT32.
- */
 static int float_equal(float a, float b)
 {
     float diff = a - b;
@@ -211,38 +201,6 @@ static int create_test_inputs(
  * 2. Test Forward With Bias
  * ========================================= */
 
-/*
- * Input:
- * X = [1, 0]
- *
- * Weights:
- * W = [-2, 1]
- *     [ 3, 4]
- *
- * Connections:
- * C = [1, 1]
- *     [1, 0]
- *
- * Effective weights:
- * W_eff = [-2, 1]
- *         [ 3, 0]
- *
- * Matrix multiplication:
- * X * W_eff = [-2, 1]
- *
- * Bias:
- * B = [1, -2]
- *
- * After bias:
- * Z = [-1, -1]
- *
- * Output:
- * Y = [0, 0]
- *
- * MUL = 8
- * ADD = 6
- * CMP = 10
- */
 static void test_wrapper_forward_with_bias(void)
 {
     printf("\n--- TEST 1: Forward With Bias ---\n");
@@ -259,6 +217,7 @@ static void test_wrapper_forward_with_bias(void)
     CHECK(layer != NULL);
 
     if (layer == NULL) {
+        compute_free(&engine);
         return;
     }
 
@@ -268,6 +227,7 @@ static void test_wrapper_forward_with_bias(void)
         tea_layer_free(layer);
         tensor_free(input);
         tensor_free(connections);
+        compute_free(&engine);
         return;
     }
 
@@ -283,7 +243,6 @@ static void test_wrapper_forward_with_bias(void)
     CHECK(output != NULL);
 
     if (output != NULL) {
-
         CHECK_EQ(output->dtype, TENSOR_FLOAT32);
         CHECK_EQ(output->ndim, 2);
         CHECK_EQ(output->shape[0], 1);
@@ -305,7 +264,6 @@ static void test_wrapper_forward_with_bias(void)
     status = compute_get_stats(&engine, &stats);
 
     CHECK_EQ(status, COMPUTE_OK);
-
     CHECK_EQ(stats.compute_calls, 1);
     CHECK_EQ(stats.operations.mul_count, 8);
     CHECK_EQ(stats.operations.add_count, 6);
@@ -316,10 +274,25 @@ static void test_wrapper_forward_with_bias(void)
         14
     );
 
+    /* Wrapper phai tao dung mot record. */
+    CHECK_EQ(engine.record_count, 1);
+
+    ComputeCallRecord record;
+
+    status = compute_get_call_record(&engine, 1, &record);
+
+    CHECK_EQ(status, COMPUTE_OK);
+    CHECK_EQ(record.call_id, 1);
+    CHECK_EQ(record.layer_id, 0);
+    CHECK_EQ(record.operations.mul_count, 8);
+    CHECK_EQ(record.operations.add_count, 6);
+    CHECK_EQ(record.operations.cmp_count, 10);
+
     tea_layer_free(layer);
     tensor_free(input);
     tensor_free(connections);
     tensor_free(output);
+    compute_free(&engine);
 }
 
 
@@ -327,19 +300,6 @@ static void test_wrapper_forward_with_bias(void)
  * 3. Test Forward Without Bias
  * ========================================= */
 
-/*
- * Khi khong su dung bias:
- *
- * Matrix multiplication:
- * [-2, 1]
- *
- * Output:
- * [0, 1]
- *
- * MUL = 8
- * ADD = 4
- * CMP = 10
- */
 static void test_wrapper_forward_without_bias(void)
 {
     printf("\n--- TEST 2: Forward Without Bias ---\n");
@@ -356,6 +316,7 @@ static void test_wrapper_forward_without_bias(void)
     CHECK(layer != NULL);
 
     if (layer == NULL) {
+        compute_free(&engine);
         return;
     }
 
@@ -365,6 +326,7 @@ static void test_wrapper_forward_without_bias(void)
         tea_layer_free(layer);
         tensor_free(input);
         tensor_free(connections);
+        compute_free(&engine);
         return;
     }
 
@@ -380,7 +342,6 @@ static void test_wrapper_forward_without_bias(void)
     CHECK(output != NULL);
 
     if (output != NULL) {
-
         CHECK(float_equal(
             ((float *)output->data)[0],
             0.0f
@@ -396,11 +357,13 @@ static void test_wrapper_forward_without_bias(void)
     CHECK_EQ(engine.stats.operations.mul_count, 8);
     CHECK_EQ(engine.stats.operations.add_count, 4);
     CHECK_EQ(engine.stats.operations.cmp_count, 10);
+    CHECK_EQ(engine.record_count, 1);
 
     tea_layer_free(layer);
     tensor_free(input);
     tensor_free(connections);
     tensor_free(output);
+    compute_free(&engine);
 }
 
 
@@ -408,16 +371,6 @@ static void test_wrapper_forward_without_bias(void)
  * 4. Test Multiple Compute Calls
  * ========================================= */
 
-/*
- * Goi Wrapper 3 lan.
- *
- * Expected:
- * compute_calls = 3
- *
- * MUL = 24
- * ADD = 18
- * CMP = 30
- */
 static void test_wrapper_compute_call_counter(void)
 {
     printf("\n--- TEST 3: Compute Call Counter ---\n");
@@ -433,6 +386,7 @@ static void test_wrapper_compute_call_counter(void)
     CHECK(layer != NULL);
 
     if (layer == NULL) {
+        compute_free(&engine);
         return;
     }
 
@@ -442,11 +396,11 @@ static void test_wrapper_compute_call_counter(void)
         tea_layer_free(layer);
         tensor_free(input);
         tensor_free(connections);
+        compute_free(&engine);
         return;
     }
 
     for (int i = 0; i < 3; i++) {
-
         Tensor *output = NULL;
 
         ComputeStatus status = compute_run_tea_layer(
@@ -468,9 +422,45 @@ static void test_wrapper_compute_call_counter(void)
     CHECK_EQ(engine.stats.operations.add_count, 18);
     CHECK_EQ(engine.stats.operations.cmp_count, 30);
 
+    CHECK_EQ(engine.record_count, 3);
+
+    /* Moi call co mot record rieng. */
+    for (uint64_t id = 1; id <= 3; id++) {
+        ComputeCallRecord record;
+
+        ComputeStatus status = compute_get_call_record(
+            &engine,
+            id,
+            &record
+        );
+
+        CHECK_EQ(status, COMPUTE_OK);
+        CHECK_EQ(record.call_id, id);
+        CHECK_EQ(record.layer_id, 0);
+        CHECK_EQ(record.operations.mul_count, 8);
+        CHECK_EQ(record.operations.add_count, 6);
+        CHECK_EQ(record.operations.cmp_count, 10);
+    }
+
+    /* Aggregate layer 0. */
+    ComputeLayerStats layer_stats;
+
+    ComputeStatus status = compute_get_layer_stats(
+        &engine,
+        0,
+        &layer_stats
+    );
+
+    CHECK_EQ(status, COMPUTE_OK);
+    CHECK_EQ(layer_stats.compute_calls, 3);
+    CHECK_EQ(layer_stats.operations.mul_count, 24);
+    CHECK_EQ(layer_stats.operations.add_count, 18);
+    CHECK_EQ(layer_stats.operations.cmp_count, 30);
+
     tea_layer_free(layer);
     tensor_free(input);
     tensor_free(connections);
+    compute_free(&engine);
 }
 
 
@@ -478,14 +468,6 @@ static void test_wrapper_compute_call_counter(void)
  * 5. Test Invalid Input Shape
  * ========================================= */
 
-/*
- * Input shape khong dung voi TeaLayer.
- *
- * Expected:
- * - Forward that bai.
- * - Output = NULL.
- * - Counters khong thay doi.
- */
 static void test_wrapper_invalid_shape(void)
 {
     printf("\n--- TEST 4: Invalid Input Shape ---\n");
@@ -529,6 +511,7 @@ static void test_wrapper_invalid_shape(void)
         tea_layer_free(layer);
         tensor_free(input);
         tensor_free(connections);
+        compute_free(&engine);
         return;
     }
 
@@ -547,10 +530,12 @@ static void test_wrapper_invalid_shape(void)
     CHECK_EQ(engine.stats.operations.mul_count, 0);
     CHECK_EQ(engine.stats.operations.add_count, 0);
     CHECK_EQ(engine.stats.operations.cmp_count, 0);
+    CHECK_EQ(engine.record_count, 0);
 
     tea_layer_free(layer);
     tensor_free(input);
     tensor_free(connections);
+    compute_free(&engine);
 }
 
 
@@ -558,9 +543,6 @@ static void test_wrapper_invalid_shape(void)
  * 6. Test Null Arguments
  * ========================================= */
 
-/*
- * Kiem tra xu ly NULL.
- */
 static void test_wrapper_null_arguments(void)
 {
     printf("\n--- TEST 5: Null Arguments ---\n");
@@ -584,6 +566,9 @@ static void test_wrapper_null_arguments(void)
     CHECK_EQ(engine.stats.operations.mul_count, 0);
     CHECK_EQ(engine.stats.operations.add_count, 0);
     CHECK_EQ(engine.stats.operations.cmp_count, 0);
+    CHECK_EQ(engine.record_count, 0);
+
+    compute_free(&engine);
 }
 
 
@@ -591,10 +576,6 @@ static void test_wrapper_null_arguments(void)
  * 7. Test Statistics After Failure
  * ========================================= */
 
-/*
- * Sau khi forward that bai:
- * Tat ca counters phai giu nguyen.
- */
 static void test_wrapper_stats_after_failure(void)
 {
     printf("\n--- TEST 6: Statistics After Failure ---\n");
@@ -614,6 +595,7 @@ static void test_wrapper_stats_after_failure(void)
     CHECK(layer != NULL);
 
     if (layer == NULL) {
+        compute_free(&engine);
         return;
     }
 
@@ -623,12 +605,10 @@ static void test_wrapper_stats_after_failure(void)
         tea_layer_free(layer);
         tensor_free(input);
         tensor_free(connections);
+        compute_free(&engine);
         return;
     }
 
-    /*
-     * Truyen input NULL de tao loi.
-     */
     Tensor *output = NULL;
 
     ComputeStatus status = compute_run_tea_layer(
@@ -647,14 +627,105 @@ static void test_wrapper_stats_after_failure(void)
     CHECK_EQ(engine.stats.operations.add_count, 3);
     CHECK_EQ(engine.stats.operations.cmp_count, 2);
 
+    /* Loi khong duoc tao call record. */
+    CHECK_EQ(engine.record_count, 0);
+
     tea_layer_free(layer);
     tensor_free(input);
     tensor_free(connections);
+    compute_free(&engine);
 }
 
 
 /* =========================================
- * 8. Main
+ * 8. Test Wrapper Layer ID
+ * ========================================= */
+
+static void test_wrapper_layer_id(void)
+{
+    printf("\n--- TEST 7: Wrapper Layer ID ---\n");
+
+    ComputeEngine engine;
+    compute_init(&engine);
+
+    TeaLayer *layer = create_test_layer(1);
+
+    Tensor *input = NULL;
+    Tensor *connections = NULL;
+    Tensor *output = NULL;
+
+    CHECK(layer != NULL);
+
+    if (layer == NULL) {
+        compute_free(&engine);
+        return;
+    }
+
+    CHECK(create_test_inputs(&input, &connections));
+
+    if (input == NULL || connections == NULL) {
+        tea_layer_free(layer);
+        tensor_free(input);
+        tensor_free(connections);
+        compute_free(&engine);
+        return;
+    }
+
+    ComputeStatus status = compute_run_tea_layer_ex(
+        &engine,
+        42,
+        layer,
+        input,
+        connections,
+        &output
+    );
+
+    CHECK_EQ(status, COMPUTE_OK);
+    CHECK(output != NULL);
+
+    CHECK_EQ(engine.stats.compute_calls, 1);
+    CHECK_EQ(engine.record_count, 1);
+
+    ComputeCallRecord record;
+
+    status = compute_get_call_record(
+        &engine,
+        1,
+        &record
+    );
+
+    CHECK_EQ(status, COMPUTE_OK);
+    CHECK_EQ(record.call_id, 1);
+    CHECK_EQ(record.layer_id, 42);
+    CHECK_EQ(record.operations.mul_count, 8);
+    CHECK_EQ(record.operations.add_count, 6);
+    CHECK_EQ(record.operations.cmp_count, 10);
+
+    ComputeLayerStats layer_stats;
+
+    status = compute_get_layer_stats(
+        &engine,
+        42,
+        &layer_stats
+    );
+
+    CHECK_EQ(status, COMPUTE_OK);
+    CHECK_EQ(layer_stats.layer_id, 42);
+    CHECK_EQ(layer_stats.compute_calls, 1);
+    CHECK_EQ(layer_stats.operations.mul_count, 8);
+    CHECK_EQ(layer_stats.operations.add_count, 6);
+    CHECK_EQ(layer_stats.operations.cmp_count, 10);
+
+    tea_layer_free(layer);
+    tensor_free(input);
+    tensor_free(connections);
+    tensor_free(output);
+    compute_free(&engine);
+}
+
+
+/* =========================================
+ * 9. Main
  * ========================================= */
 
 int main(void)
@@ -670,8 +741,7 @@ int main(void)
     RUN(test_wrapper_invalid_shape);
     RUN(test_wrapper_null_arguments);
     RUN(test_wrapper_stats_after_failure);
+    RUN(test_wrapper_layer_id);
 
     return TEST_RESULT();
-
-    return 0;
 }
