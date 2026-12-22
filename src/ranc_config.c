@@ -48,6 +48,9 @@ static const field_desc FIELDS[] = {
     ENUMF(axon_scan, AXON_SCAN_NAMES),
     ENUMF(writeback, WRITEBACK_NAMES),
     U32(skip_idle_cores, 1),
+    U32(num_compute_units, 0),
+    U32(tile_neurons, 0),
+    U32(tile_axons, 0),
 };
 
 #define NUM_FIELDS NUM_OF(FIELDS)
@@ -134,6 +137,9 @@ void ranc_config_default(ranc_config *cfg)
     cfg->axon_scan = RANC_AXON_SCAN_ALL;
     cfg->writeback = RANC_WRITEBACK_FULL_ROW;
     cfg->skip_idle_cores = 0;
+    cfg->num_compute_units = 1; /* RANC goc: 1 neuron block, tinh tung neuron */
+    cfg->tile_neurons = 1;
+    cfg->tile_axons = 0;
 }
 
 /* ---- phan tich gia tri ---- */
@@ -309,7 +315,8 @@ int ranc_config_validate(const ranc_config *cfg)
     }
     if (cfg->num_neurons == 0 || cfg->num_axons == 0 ||
         cfg->num_weights == 0 || cfg->num_cores_x == 0 ||
-        cfg->num_cores_y == 0 || cfg->sram_capacity_bytes == 0) {
+        cfg->num_cores_y == 0 || cfg->sram_capacity_bytes == 0 ||
+        cfg->num_compute_units == 0 || cfg->tile_neurons == 0) {
         return RANC_ERR_RANGE;
     }
     if (cfg->bits < 2 || cfg->bits > 32) {
@@ -360,6 +367,14 @@ uint32_t ranc_ceil_log2(uint32_t x)
         n++;
     }
     return n;
+}
+
+uint32_t ranc_config_tile_axons(const ranc_config *cfg)
+{
+    if (cfg->tile_axons == 0 || cfg->tile_axons > cfg->num_axons) {
+        return cfg->num_axons;
+    }
+    return cfg->tile_axons;
 }
 
 uint32_t ranc_config_sram_rows(const ranc_config *cfg)

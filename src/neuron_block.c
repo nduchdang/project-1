@@ -63,22 +63,124 @@ static int neuron_block_args_valid(const ranc_config *cfg,
 
 
 /*
- * Tinh toan mot neuron trong mot tick.
+ * Buoc 1: cong weight cua cac axon tich cuc trong doan [from, to).
  *
- * Thu tu:
- * 1. Kiem tra tham so.
- * 2. AND connection voi axon spikes.
- * 3. Cong weight cua cac axon dang hoat dong.
- * 4. Cong leak.
- * 5. Kiem tra threshold duong.
- * 6. Xu ly reset.
- * 7. Kiem tra ket qua co vua cfg->bits bit co dau.
- * 8. Cap nhat row va profiler.
+ * Axon i tich cuc khi conn[i] va axon_spikes[i] deu bang 1. Xet tung word
+ * 64 bit nen bo qua nhanh cac doan khong co axon tich cuc.
+ */
+int neuron_block_accumulate(const ranc_config *cfg,
+                            const csram_row_t *row,
+                            const uint64_t *conn,
+                            const uint64_t *axon_spikes,
+                            const uint8_t *axon_type,
+                            uint32_t from, uint32_t to,
+                            int64_t *v, uint64_t *active)
+{
+    uint32_t w;
+
+    if (cfg == NULL || row == NULL || conn == NULL || axon_spikes == NULL ||
+        axon_type == NULL || v == NULL || active == NULL) {
+        return RANC_ERR_ARG;
+    }
+    if (from >= to || to > cfg->num_axons || to > RANC_MAX_AXONS) {
+        return RANC_ERR_RANGE;
+    }
+
+    for (w = from / 64u; w <= (to - 1u) / 64u; w++) {
+        uint64_t hits = conn[w] & axon_spikes[w];
+        uint32_t base = w * 64u;
+        uint32_t i;
+
+        for (i = base; hits != 0; i++, hits >>= 1) {
+            uint32_t type;
+
+            if ((hits & 1u) == 0 || i < from) {
+                continue;
+            }
+            if (i >= to) {
+                break;
+            }
+
+            /* Axon dang hoat dong phai co loai weight hop le. */
+            type = axon_type[i];
+            if (type >= cfg->num_weights) {
+                return RANC_ERR_RANGE;
+            }
+
+            *v += (int64_t)row->weights[type];
+            (*active)++;
+        }
+    }
+
+    return RANC_OK;
+}
+
+
+/*
+ * Buoc 2: cong leak, so nguong, reset, roi ghi row->v.
  *
- * Neu co loi:
- * - row khong thay doi.
- * - khong dem profiler.
- * - *fired khong duoc dam bao co gia tri.
+ * v la tong sau buoc 1. Loi -> row giu nguyen.
+ */
+int neuron_block_fire(const ranc_config *cfg,
+                      csram_row_t *row,
+                      int64_t v,
+                      bool *fired)
+{
+    bool spike = false;
+
+    if (cfg == NULL || row == NULL || fired == NULL) {
+        return RANC_ERR_ARG;
+    }
+    if (cfg->neuron_reset_type > 1 || row->reset_mode > 1) {
+        return RANC_ERR_RANGE;
+    }
+
+    /* Leak luon duoc cong, ke ca khi khong co axon nao phat spike. */
+    v += (int64_t)row->leak;
+
+    if (v >= (int64_t)row->th_pos) {
+
+        spike = true;
+
+        /* Tuyet doi: V = V_reset. Tuyen tinh: V = V - threshold_positive. */
+        if (row->reset_mode == 0) {
+            v = (int64_t)row->v_reset;
+        } else {
+            v -= (int64_t)row->th_pos;
+        }
+
+    } else {
+
+        /* Bat doi xung: V < threshold_negative; doi xung: V <= ... */
+        bool below = cfg->neuron_reset_type == 0
+                         ? v < (int64_t)row->th_neg
+                         : v <= (int64_t)row->th_neg;
+
+        if (below) {
+            /* Dung int64_t de -v_reset khong tran int32_t. */
+            if (row->reset_mode == 0) {
+                v = -(int64_t)row->v_reset;
+            } else {
+                v -= (int64_t)row->th_neg;
+            }
+        }
+    }
+
+    /* V cuoi cung phai vua cfg->bits bit co dau. */
+    if (!csram_fits_signed(v, cfg->bits)) {
+        return RANC_ERR_RANGE;
+    }
+
+    row->v = (int32_t)v;
+    *fired = spike;
+
+    return RANC_OK;
+}
+
+
+/*
+ * Tinh tron ven mot neuron trong mot tick: buoc 1 tren ca A axon, buoc 2,
+ * roi dem. Neu co loi: row khong thay doi, khong dem.
  */
 int neuron_block_run(const ranc_config *cfg,
                      csram_row_t *row,
@@ -88,205 +190,40 @@ int neuron_block_run(const ranc_config *cfg,
                      uint32_t core_id,
                      bool *fired)
 {
-    uint32_t i;
     uint64_t active_count = 0;
-
+    uint32_t and_bits;
     int64_t v;
-    bool spike = false;
-
     int rc;
 
-    /* ---------------------------------------------------------
-     * 1. Kiem tra tham so
-     * --------------------------------------------------------- */
     rc = neuron_block_args_valid(cfg, row, axon_spikes,
                                  axon_type, prof, core_id, fired);
-
     if (rc != RANC_OK) {
         return rc;
     }
 
-    /*
-     * Dung int64_t de tinh toan trung gian.
-     * Tranh tran int32_t khi cong nhieu weight va leak.
-     */
+    /* int64_t de tong trung gian khong tran. */
     v = (int64_t)row->v;
 
-
-    /* ---------------------------------------------------------
-     * 2. AND: connection AND axon_spikes
-     * --------------------------------------------------------- */
-    for (i = 0; i < cfg->num_axons; i++) {
-
-        int connected = bitvec_get(row->conn, i);
-        int has_spike = bitvec_get(axon_spikes, i);
-
-        if (connected && has_spike) {
-
-            uint32_t type = axon_type[i];
-
-            /*
-             * Axon dang hoat dong phai co loai weight hop le.
-             */
-            if (type >= cfg->num_weights) {
-                return RANC_ERR_RANGE;
-            }
-
-            /*
-             * Cong weight theo loai axon.
-             */
-            v += (int64_t)row->weights[type];
-
-            active_count++;
-        }
+    rc = neuron_block_accumulate(cfg, row, row->conn, axon_spikes, axon_type,
+                                 0, cfg->num_axons, &v, &active_count);
+    if (rc == RANC_OK) {
+        rc = neuron_block_fire(cfg, row, v, fired);
+    }
+    if (rc != RANC_OK) {
+        return rc;
     }
 
-
-    /* ---------------------------------------------------------
-     * 3. Cong leak
-     * --------------------------------------------------------- */
-
-    /*
-     * Leak luon duoc cong, ke ca khi khong co axon nao phat spike.
-     */
-    v += (int64_t)row->leak;
-
-
-    /* ---------------------------------------------------------
-     * 4. Kiem tra threshold duong
-     * --------------------------------------------------------- */
-
-    if (v >= (int64_t)row->th_pos) {
-
-        spike = true;
-
-        /*
-         * Reset tuyet doi:
-         * V = V_reset
-         *
-         * Reset tuyen tinh:
-         * V = V - threshold_positive
-         */
-        if (row->reset_mode == 0) {
-            v = (int64_t)row->v_reset;
-        } else {
-            v -= (int64_t)row->th_pos;
-        }
-    }
-
-
-    /* ---------------------------------------------------------
-     * 5. Kiem tra threshold am va reset
-     * --------------------------------------------------------- */
-
-    else {
-
-        int negative_threshold_reached;
-
-        if (cfg->neuron_reset_type == 0) {
-
-            /*
-             * Kieu bat doi xung:
-             * V < threshold_negative
-             */
-            negative_threshold_reached =
-                (v < (int64_t)row->th_neg);
-
-        } else {
-
-            /*
-             * Kieu doi xung:
-             * V <= threshold_negative
-             */
-            negative_threshold_reached =
-                (v <= (int64_t)row->th_neg);
-        }
-
-        if (negative_threshold_reached) {
-
-            /*
-             * Reset tuyet doi:
-             * V = -V_reset
-             *
-             * Dung int64_t de tranh loi khi -v_reset
-             * vuot mien int32_t.
-             */
-            if (row->reset_mode == 0) {
-                v = -(int64_t)row->v_reset;
-            } else {
-
-                /*
-                 * Reset tuyen tinh:
-                 * V = V - threshold_negative
-                 */
-                v -= (int64_t)row->th_neg;
-            }
-        }
-    }
-
-
-    /* ---------------------------------------------------------
-     * 6. Kiem tra ket qua cuoi cung
-     * --------------------------------------------------------- */
-
-    /*
-     * Gia tri V cuoi cung phai bieu dien duoc bang cfg->bits
-     * bit co dau.
-     *
-     * Chua cap nhat row->v o buoc nay.
-     */
-    if (!csram_fits_signed(v, cfg->bits)) {
-        return RANC_ERR_RANGE;
-    }
-
-
-    /* ---------------------------------------------------------
-     * 7. Profiling
-     * --------------------------------------------------------- */
-
-    if (prof != NULL) {
-
-        /*
-         * Mot phep AND tren A bit.
-         */
-        rc = prof_ops(prof, core_id,
-                      PROF_OP_AND,
-                      1,
-                      cfg->num_axons);
-
-        if (rc != RANC_OK) {
-            return rc;
-        }
-
-        /*
-         * So phep ADD:
-         * - Moi axon hoat dong: mot phep cong weight.
-         * - Mot phep cong leak.
-         */
-        rc = prof_ops(prof, core_id,
-                      PROF_OP_ADD,
-                      active_count + 1,
-                      cfg->bits);
-
+    /* all: AND ca A bit; active: chi AND cac axon co spike. */
+    and_bits = cfg->axon_scan == RANC_AXON_SCAN_ACTIVE
+                   ? bitvec_popcount_range(axon_spikes, 0, cfg->num_axons)
+                   : cfg->num_axons;
+    if (and_bits > 0) {
+        rc = prof_ops(prof, core_id, PROF_OP_AND, 1, and_bits);
         if (rc != RANC_OK) {
             return rc;
         }
     }
 
-
-    /* ---------------------------------------------------------
-     * 8. Cap nhat neuron
-     * --------------------------------------------------------- */
-
-    /*
-     * Chi cap nhat sau khi tinh toan va kiem tra thanh cong.
-     */
-    row->v = (int32_t)v;
-
-    /*
-     * Ghi ket qua neuron co phat spike hay khong.
-     */
-    *fired = spike;
-
-    return RANC_OK;
+    /* Moi axon tich cuc mot phep cong weight, them mot phep cong leak. */
+    return prof_ops(prof, core_id, PROF_OP_ADD, active_count + 1, cfg->bits);
 }

@@ -3,10 +3,11 @@
  *
  * Theo RANC goc (corecontroller.cpp), moi tick:
  *   1) Doc word hien tai cua scheduler -> bitvec spike cua A axon.
- *   2) Voi moi dong can quet:
- *        core_sram_read -> csram_row_decode -> neuron_block_run
- *        -> neu ban: tao packet va noc_send
- *        -> ghi lai dong SRAM.
+ *   2) Voi moi nhom tile_neurons dong can quet (tile_engine.h):
+ *        tile_group_compute: load + compute lan luot tung tile
+ *        -> neuron nao ban: tao packet va noc_send
+ *        -> tile_group_store: ghi lai nhom.
+ *      Mac dinh nhom = 1 dong, tile = ca A axon: giong RANC goc.
  *   3) Xoa word hien tai cua scheduler.
  *
  * Trace:
@@ -18,14 +19,13 @@
 
 #include "core_controller.h"
 
-#include <stdbool.h>
 #include <string.h>
 
 #include "bitvec.h"
 #include "csram_row.h"
-#include "neuron_block.h"
 #include "noc.h"
 #include "ranc_status.h"
+#include "tile_engine.h"
 
 /* So dong can quet trong tick nay. */
 static uint32_t rows_to_scan(
@@ -64,38 +64,43 @@ static int send_spike(
     return noc_send(g, cfg, c->id, &pkt, out);
 }
 
-/* Ghi lai dong neuron sau khi tinh toan. */
-static int write_back(
+/* Tinh mot nhom dong: load + compute, gui spike, roi store. */
+static int run_group(
+    ranc_grid *g,
     ranc_core *c,
     const ranc_config *cfg,
-    uint32_t r,
-    const csram_row_t *row,
-    uint64_t *buf)
+    uint64_t tick,
+    output_bus *out,
+    const ranc_core_trace *trace,
+    tile_group *grp,
+    const uint64_t *spikes,
+    uint32_t first,
+    uint32_t rows)
 {
-    int rc;
+    uint32_t k;
+    int rc = tile_group_compute(grp, c, cfg, spikes, first, rows);
 
-    if (cfg->writeback == RANC_WRITEBACK_POTENTIAL) {
-        uint32_t mask =
-            cfg->bits >= 32u
-                ? 0xFFFFFFFFu
-                : ((1u << cfg->bits) - 1u);
+    for (k = 0; rc >= 0 && k < rows; k++) {
+        const csram_row_t *row = &grp->n[k].row;
 
-        return core_sram_write_bits(
-            &c->sram,
-            r,
-            cfg->num_axons,
-            cfg->bits,
-            (uint32_t)row->v & mask
-        );
+        if (!grp->n[k].fired) {
+            continue;
+        }
+
+        /* Ghi nhan neuron vua phat spike. */
+        if (trace != NULL && trace->on_neuron_spike != NULL) {
+            trace->on_neuron_spike(trace->user, tick, c->id, first + k, row);
+        }
+
+        /* Gui spike qua NoC. */
+        rc = send_spike(g, cfg, c, row, out);
     }
 
-    rc = csram_row_encode(cfg, row, buf);
-
-    if (rc != RANC_OK) {
+    if (rc < 0) {
         return rc;
     }
 
-    return core_sram_write(&c->sram, r, buf);
+    return tile_group_store(grp, c, cfg, first, rows);
 }
 
 /*
@@ -110,9 +115,7 @@ int core_controller_tick_traced(
     const ranc_core_trace *trace)
 {
     uint64_t spikes[BITVEC_WORDS(RANC_MAX_AXONS)];
-    uint64_t buf[BITVEC_WORDS(RANC_MAX_ROW_BITS)];
-
-    profiler_t *prof;
+    tile_group grp;
 
     uint32_t n;
     uint32_t r;
@@ -133,8 +136,6 @@ int core_controller_tick_traced(
         c->sched.slot_words > BITVEC_WORDS(RANC_MAX_AXONS)) {
         return RANC_ERR_RANGE;
     }
-
-    prof = c->sram.prof;
 
     /* ==============================================
      * 1. Doc spike cua tick hien tai.
@@ -168,80 +169,38 @@ int core_controller_tick_traced(
      */
 
     /* ==============================================
-     * 2. Quet tung dong SRAM (moi dong = mot neuron).
+     * 2. Quet tung nhom dong SRAM (moi dong = mot neuron).
      * ============================================== */
+
+    rc = prof_overhead(c->sram.prof, c->id, TILE_OVERHEAD_CYCLES);
+
+    if (rc < 0) {
+        return rc;
+    }
 
     n = rows_to_scan(c, cfg);
 
-    for (r = 0; r < n; r++) {
-        csram_row_t row;
-        bool fired = false;
+    if (n > 0) {
+        uint32_t step = cfg->tile_neurons < n ? cfg->tile_neurons : n;
 
-        rc = core_sram_read(&c->sram, r, buf);
+        rc = tile_group_init(&grp, step);
 
-        if (rc < 0) {
-            return rc;
-        }
-
-        rc = csram_row_decode(cfg, buf, &row);
-
-        if (rc != RANC_OK) {
-            return rc;
-        }
-
-        rc = neuron_block_run(
-            cfg,
-            &row,
-            spikes,
-            c->axon_type,
-            prof,
-            c->id,
-            &fired
-        );
-
-        if (rc != RANC_OK) {
-            return rc;
-        }
-
-        if (fired) {
-            /*
-             * Ghi nhan neuron vua phat spike.
-             */
-            if (trace != NULL &&
-                trace->on_neuron_spike != NULL) {
-                trace->on_neuron_spike(
-                    trace->user,
-                    tick,
-                    c->id,
-                    r,
-                    &row
-                );
-            }
-
-            /*
-             * Gui spike qua NoC.
-             */
-            rc = send_spike(
+        for (r = 0; rc >= 0 && r < n; r += step) {
+            rc = run_group(
                 g,
-                cfg,
                 c,
-                &row,
-                out
+                cfg,
+                tick,
+                out,
+                trace,
+                &grp,
+                spikes,
+                r,
+                n - r < step ? n - r : step
             );
-
-            if (rc < 0) {
-                return rc;
-            }
         }
 
-        /* Ghi lai dong SRAM sau khi neuron xu ly. */
-        rc = write_back(
-            c,
-            cfg,
-            r,
-            &row,
-            buf
-        );
+        tile_group_free(&grp);
 
         if (rc < 0) {
             return rc;

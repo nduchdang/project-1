@@ -27,6 +27,15 @@ void core_sram_free(core_sram *s);
 int core_sram_read(core_sram *s, uint32_t row, uint64_t *out);
 int core_sram_write(core_sram *s, uint32_t row, const uint64_t *in);
 
+/* Doc / ghi cac bit co mask = 1 cua mot dong (row_words word), 1 lan truy cap.
+ * Dem SRAM_READ / SRAM_WRITE voi dung so bit cua mask. Bit ngoai mask cua
+ * 'out' (khi doc) hoac cua SRAM (khi ghi) giu nguyen. mask phai nam trong
+ * row_bits bit va khac 0. Loi -> khong doi gi, khong dem. */
+int core_sram_read_masked(core_sram *s, uint32_t row, const uint64_t *mask,
+                          uint64_t *out);
+int core_sram_write_masked(core_sram *s, uint32_t row, const uint64_t *mask,
+                           const uint64_t *in);
+
 /* Ghi mot phan dong: 'width' bit thap (1..32) cua 'value' vao dong 'row',
  * bat dau tu bit 'off'. Dem SRAM_WRITE voi dung 'width' bit (dung cho
  * writeback = potential: chi ghi truong v). Loi -> khong ghi, khong dem. */

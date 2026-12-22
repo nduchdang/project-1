@@ -15,5 +15,9 @@
     "row_scan": "all",
     "axon_scan": "all",
     "writeback": "full_row",
-    "skip_idle_cores": 0
+    "skip_idle_cores": 0,
+
+    "num_compute_units": 1,
+    "tile_neurons": 1,
+    "tile_axons": 0
 }

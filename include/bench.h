@@ -30,7 +30,8 @@ uint64_t bench_group_bits(const profiler_t *p, bench_group g);
 void bench_write_header(FILE *fp);
 
 /* Ghi 1 dong: nhan (label), tham so cau hinh, so tick, so dong CSRAM/bit,
- * tong count + bits cua 10 su kien, va 4 nhom load/store/compute/comm. */
+ * tong count + bits cua 10 su kien, 4 nhom load/store/compute/comm, roi
+ * num_compute_units, kich thuoc tile, so lan goi va chu ky (tile_engine.h). */
 void bench_write_row(FILE *fp, const char *label, const ranc_config *cfg,
                      uint64_t ticks, const profiler_t *p);
 
@@ -41,5 +42,8 @@ int bench_append(const char *path, const char *label, const ranc_config *cfg,
 
 /* per_core.csv: core,x,y,event,count,bits,bytes (moi core x moi su kien). */
 int bench_write_per_core(const char *path, const profiler_t *p, uint32_t nx);
+
+/* calls.csv: core,x,y,call,count,cycles (call = load / compute / store). */
+int bench_write_calls(const char *path, const profiler_t *p, uint32_t nx);
 
 #endif

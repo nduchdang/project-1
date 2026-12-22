@@ -78,6 +78,56 @@ int core_sram_write(core_sram *s, uint32_t row, const uint64_t *in)
     return prof_event(s->prof, s->core_id, PROF_SRAM_WRITE, s->row_bits);
 }
 
+/* So bit 1 cua mask; 0 neu mask rong hoac co bit ngoai row_bits. */
+static uint32_t mask_bits(const core_sram *s, const uint64_t *mask)
+{
+    uint32_t used = s->row_bits % 64u;
+    if (used != 0 && (mask[s->row_words - 1u] >> used) != 0) {
+        return 0;
+    }
+    return bitvec_popcount(mask, s->row_words);
+}
+
+/* dst nhan cac bit cua src o vi tri mask = 1. */
+static void copy_masked(uint64_t *dst, const uint64_t *src,
+                        const uint64_t *mask, uint32_t words)
+{
+    uint32_t i;
+    for (i = 0; i < words; i++) {
+        dst[i] = (dst[i] & ~mask[i]) | (src[i] & mask[i]);
+    }
+}
+
+int core_sram_read_masked(core_sram *s, uint32_t row, const uint64_t *mask,
+                          uint64_t *out)
+{
+    const uint64_t *src = core_sram_row_mut(s, row);
+    uint32_t n;
+    if (s == NULL || mask == NULL || out == NULL) {
+        return RANC_ERR_ARG;
+    }
+    if (src == NULL || (n = mask_bits(s, mask)) == 0) {
+        return RANC_ERR_RANGE;
+    }
+    copy_masked(out, src, mask, s->row_words);
+    return prof_event(s->prof, s->core_id, PROF_SRAM_READ, n);
+}
+
+int core_sram_write_masked(core_sram *s, uint32_t row, const uint64_t *mask,
+                           const uint64_t *in)
+{
+    uint64_t *dst = core_sram_row_mut(s, row);
+    uint32_t n;
+    if (s == NULL || mask == NULL || in == NULL) {
+        return RANC_ERR_ARG;
+    }
+    if (dst == NULL || (n = mask_bits(s, mask)) == 0) {
+        return RANC_ERR_RANGE;
+    }
+    copy_masked(dst, in, mask, s->row_words);
+    return prof_event(s->prof, s->core_id, PROF_SRAM_WRITE, n);
+}
+
 int core_sram_write_bits(core_sram *s, uint32_t row, uint32_t off,
                          uint32_t width, uint32_t value)
 {

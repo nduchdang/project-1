@@ -13,7 +13,8 @@ typedef enum {
 /* Chien luoc quet axon khi tinh mot neuron. */
 typedef enum {
     RANC_AXON_SCAN_ALL = 0, /* "all": AND ca A axon (giong ban goc) */
-    RANC_AXON_SCAN_ACTIVE   /* "active": chi cac axon co spike */
+    RANC_AXON_SCAN_ACTIVE   /* "active": chi cac axon co spike; tile khong co
+                             * spike nao thi khong doc, khong tinh */
 } ranc_axon_scan;
 
 /* Chien luoc ghi lai dong CSRAM sau khi tinh. */
@@ -43,6 +44,10 @@ typedef struct {
     ranc_axon_scan axon_scan;
     ranc_writeback writeback;
     uint32_t skip_idle_cores;                 /* 1 = bo qua core khong co spike */
+    /* --- tinh theo tile (tile_engine.h) --- */
+    uint32_t num_compute_units;               /* P: so neuron tinh song song / core */
+    uint32_t tile_neurons;                    /* so dong (neuron) moi tile */
+    uint32_t tile_axons;                      /* so cot (axon) moi tile, 0 = A */
 } ranc_config;
 
 /* Gia tri mac dinh (trung voi configs/default.json). */
@@ -74,6 +79,9 @@ uint32_t ranc_ceil_log2(uint32_t x);
 /* So bit moi dong CSRAM:
  * A + bits*(5+W) + 1 + 2*bits + log2(A) + log2(T). Mac dinh = 368. */
 uint32_t csram_row_bits(const ranc_config *cfg);
+
+/* So axon thuc te cua mot tile: tile_axons, hoac A neu bang 0 / lon hon A. */
+uint32_t ranc_config_tile_axons(const ranc_config *cfg);
 
 /* So dong CSRAM vua dung luong: floor(sram_capacity_bytes * 8 / row_bits). */
 uint32_t ranc_config_sram_rows(const ranc_config *cfg);

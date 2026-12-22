@@ -30,6 +30,19 @@ void model_free(ranc_model *m)
     memset(m, 0, sizeof(*m));
 }
 
+void model_clear_packets(ranc_model *m)
+{
+    uint32_t i;
+    for (i = 0; m != NULL && i < m->num_ticks; i++) {
+        free(m->ticks[i].items);
+    }
+    if (m != NULL) {
+        free(m->ticks);
+        m->ticks = NULL;
+        m->num_ticks = 0;
+    }
+}
+
 uint64_t model_num_packets(const ranc_model *m)
 {
     uint64_t n = 0;
