@@ -3,6 +3,7 @@
 #include "grid.h"
 #include "input_map.h"
 #include "model_json.h"
+#include "predict.h"
 #include "profiler.h"
 #include "ranc_config.h"
 #include "ranc_status.h"
@@ -41,6 +42,11 @@ static void usage(const char *prog)
             "  --images <n>       so anh (mac dinh 1); khong co --ticks thi\n"
             "                     ticks = n + 2\n"
             "  --meta <file>      model_meta.json (mac dinh: meta config 1)\n"
+            "  --labels <file>    file IDX nhan (mac dinh: doan tu ten file anh);\n"
+            "                     co output bus thi in lop du doan moi anh, do\n"
+            "                     chinh xac, ghi <out>/predictions.csv\n"
+            "  --latency <L>      so lop cua mang = so tick tu luc bom anh den luc\n"
+            "                     spike ra output bus (mac dinh 2, config 1)\n"
             "  --bench <file>     them 1 dong (tham so + tong so dem) vao file CSV\n"
             "  --label <ten>      nhan cua dong benchmark (mac dinh 'run')\n"
             "  --help             in huong dan nay\n",
@@ -75,23 +81,13 @@ static int report(const char *step, int rc, int *not_impl)
 
 /* Them packet cua cac anh MNIST vao model (anh k -> tick k). */
 static int load_mnist(ranc_model *model, const ranc_config *cfg,
-                      const char *path, const char *meta_path,
+                      const char *path, const ranc_model_meta *meta,
                       uint32_t first, uint32_t count)
 {
-    ranc_model_meta meta;
     uint8_t *px = NULL;
     uint32_t num_px = 0;
     int rc;
 
-    model_meta_config1(&meta);
-    if (meta_path != NULL) {
-        rc = model_meta_load(&meta, meta_path);
-        if (rc != RANC_OK) {
-            fprintf(stderr, "loi: khong doc duoc meta '%s': %s\n", meta_path,
-                    ranc_status_str(rc));
-            return 0;
-        }
-    }
     rc = input_map_load_idx(path, first, count, &px, &num_px);
     if (rc != RANC_OK) {
         fprintf(stderr, "loi: khong doc duoc anh MNIST '%s' (anh %u..%u): %s\n",
@@ -99,7 +95,7 @@ static int load_mnist(ranc_model *model, const ranc_config *cfg,
                 ranc_status_str(rc));
         return 0;
     }
-    rc = input_map_images(model, &meta, cfg, px, num_px, count, 0);
+    rc = input_map_images(model, meta, cfg, px, num_px, count, 0);
     free(px);
     if (rc != RANC_OK) {
         fprintf(stderr, "loi: anh xa anh -> packet: %s\n", ranc_status_str(rc));
@@ -108,6 +104,48 @@ static int load_mnist(ranc_model *model, const ranc_config *cfg,
     printf("mnist: %u anh (tu anh %u) -> %" PRIu64 " packet\n",
            (unsigned)count, (unsigned)first, model_num_packets(model));
     return 1;
+}
+
+/* Doc nhan; khong co --labels thi doan ten file nhan tu file anh
+ * (...-images-idx3-ubyte -> ...-labels-idx1-ubyte). Tra NULL neu khong co. */
+static uint8_t *load_labels(const char *images, const char *labels_path,
+                            uint32_t first, uint32_t count)
+{
+    char guess[1024];
+    const char *pos;
+    uint8_t *lbl;
+    if (labels_path == NULL) {
+        pos = strstr(images, "images-idx3-ubyte");
+        if (pos == NULL || strlen(images) >= sizeof(guess)) {
+            return NULL;
+        }
+        memcpy(guess, images, (size_t)(pos - images));
+        strcpy(guess + (pos - images), "labels-idx1-ubyte");
+        strcat(guess, pos + strlen("images-idx3-ubyte"));
+        labels_path = guess;
+    }
+    lbl = (uint8_t *)malloc(count);
+    if (lbl != NULL &&
+        input_map_load_idx_labels(labels_path, first, count, lbl) != RANC_OK) {
+        free(lbl);
+        lbl = NULL;
+    }
+    if (lbl != NULL) {
+        printf("mnist: nhan lay tu %s\n", labels_path);
+    }
+    return lbl;
+}
+
+/* Tim o output bus trong luoi (NULL neu khong co). */
+static const ranc_core *grid_output_bus(const ranc_grid *g)
+{
+    uint32_t i;
+    for (i = 0; i < grid_num_cores(g); i++) {
+        if (g->cores[i].is_output_bus) {
+            return &g->cores[i];
+        }
+    }
+    return NULL;
 }
 
 /* In tong cac su kien sau khi mo phong. */
@@ -149,6 +187,13 @@ int main(int argc, char **argv)
     const char *mnist_path = NULL;
     const char *meta_path = NULL;
     const char *bench_path = NULL;
+    const char *labels_path = NULL;
+    uint32_t latency = 2;
+    ranc_model_meta meta;
+    uint8_t *labels = NULL;
+    predictor pred;
+    FILE *pred_fp = NULL;
+    int use_pred = 0;
     const char *bench_label = "run";
     uint32_t mnist_first = 0, mnist_count = 1;
 
@@ -198,6 +243,16 @@ int main(int argc, char **argv)
         } else if (strcmp(a, "--label") == 0) {
             if (!need_value(i, argc, a)) return EXIT_ARGS;
             bench_label = argv[++i];
+        } else if (strcmp(a, "--labels") == 0) {
+            if (!need_value(i, argc, a)) return EXIT_ARGS;
+            labels_path = argv[++i];
+        } else if (strcmp(a, "--latency") == 0) {
+            if (!need_value(i, argc, a)) return EXIT_ARGS;
+            latency = (uint32_t)strtoul(argv[++i], NULL, 10);
+            if (latency == 0 || latency > 1000u) {
+                fprintf(stderr, "loi: --latency phai trong [1, 1000]\n");
+                return EXIT_ARGS;
+            }
         } else if (strcmp(a, "--meta") == 0) {
             if (!need_value(i, argc, a)) return EXIT_ARGS;
             meta_path = argv[++i];
@@ -304,12 +359,45 @@ int main(int argc, char **argv)
     } else {
         printf("model_json_load: bo qua (khong co --model, luoi rong)\n");
     }
+    model_meta_config1(&meta);
+    if (ok && meta_path != NULL) {
+        rc = model_meta_load(&meta, meta_path);
+        if (rc != RANC_OK) {
+            fprintf(stderr, "loi: khong doc duoc meta '%s': %s\n", meta_path,
+                    ranc_status_str(rc));
+            ok = 0;
+        }
+    }
     if (ok && mnist_path != NULL) {
-        ok = load_mnist(&model, &cfg, mnist_path, meta_path, mnist_first,
+        ok = load_mnist(&model, &cfg, mnist_path, &meta, mnist_first,
                         mnist_count);
         if (ok && !ticks_given) {
-            ticks = (uint64_t)mnist_count + 2u;
+            ticks = (uint64_t)mnist_count + latency;
             printf("mnist: khong co --ticks -> chay %" PRIu64 " tick\n", ticks);
+        }
+    }
+    if (ok && mnist_path != NULL && grid_output_bus(&grid) != NULL) {
+        char pp[1024];
+        labels = load_labels(mnist_path, labels_path, mnist_first, mnist_count);
+        rc = sim_make_dir(out_dir);
+        if (rc == RANC_OK) {
+            rc = sim_join_path(pp, sizeof(pp), out_dir, "predictions.csv");
+        }
+        if (rc == RANC_OK) {
+            pred_fp = fopen(pp, "wb");
+            rc = pred_fp == NULL ? RANC_ERR_IO : RANC_OK;
+        }
+        if (rc == RANC_OK) {
+            rc = predictor_init(&pred, &meta, grid_output_bus(&grid)->num_outputs,
+                                mnist_first, mnist_count, latency, labels,
+                                pred_fp);
+        }
+        if (rc != RANC_OK) {
+            fprintf(stderr, "loi: khoi tao du doan: %s\n", ranc_status_str(rc));
+            ok = 0;
+        } else {
+            pred.verbose = mnist_count <= 20u;
+            use_pred = 1;
         }
     }
     if (ok && write_events) {
@@ -329,8 +417,22 @@ int main(int argc, char **argv)
     }
     if (ok) {
         ok = report("sim_run",
-                    sim_run(&grid, &cfg, &prof, &model, ticks, out_dir),
+                    sim_run_dir_hook(&grid, &cfg, &prof, &model, ticks, out_dir,
+                                     use_pred ? predict_hook : NULL,
+                                     use_pred ? (void *)&pred : NULL),
                     &not_impl);
+    }
+    if (ok && use_pred) {
+        printf("du doan: %u/%u anh", (unsigned)pred.done, (unsigned)mnist_count);
+        if (labels != NULL) {
+            printf(", dung %u -> do chinh xac %.2f%%", (unsigned)pred.correct,
+                   100.0 * predictor_accuracy(&pred));
+        }
+        printf(" (%s/predictions.csv)\n", out_dir);
+        if (pred.done < mnist_count) {
+            printf("canh bao: %u anh chua co ket qua (tang --ticks hoac kiem tra "
+                   "--latency)\n", (unsigned)(mnist_count - pred.done));
+        }
     }
     if (ok) {
         char pc_path[1024];
@@ -357,6 +459,13 @@ int main(int argc, char **argv)
     }
     fflush(stdout);
 
+    if (use_pred) {
+        predictor_free(&pred);
+    }
+    if (pred_fp != NULL) {
+        fclose(pred_fp);
+    }
+    free(labels);
     model_free(&model);
     grid_free(&grid);
     prof_free(&prof);

@@ -236,6 +236,18 @@ static int sched_idle(const scheduler *s)
  * collector va trace deu khong NULL:
  *     Vua thu thap output vua ghi trace.
  */
+static int sim_run_core(
+    ranc_grid *g,
+    const ranc_config *cfg,
+    profiler_t *prof,
+    const ranc_model *model,
+    uint64_t ticks,
+    FILE *out_fp,
+    output_collector *collector,
+    const ranc_core_trace *trace,
+    sim_tick_hook hook,
+    void *ctx);
+
 static int sim_run_fp_internal(
     ranc_grid *g,
     const ranc_config *cfg,
@@ -245,6 +257,34 @@ static int sim_run_fp_internal(
     FILE *out_fp,
     output_collector *collector,
     const ranc_core_trace *trace)
+{
+    return sim_run_core(g, cfg, prof, model, ticks, out_fp,
+                        collector, trace, NULL, NULL);
+}
+
+int sim_run_hook(ranc_grid *g, const ranc_config *cfg, profiler_t *prof,
+                 const ranc_model *model, uint64_t ticks, FILE *out_fp,
+                 sim_tick_hook hook, void *ctx)
+{
+    return sim_run_core(g, cfg, prof, model, ticks, out_fp,
+                        NULL, NULL, hook, ctx);
+}
+
+/*
+ * Vong lap chung. collector, trace, hook deu co the NULL.
+ * hook duoc goi moi tick, ngay truoc khi output bus in dong cua tick truoc.
+ */
+static int sim_run_core(
+    ranc_grid *g,
+    const ranc_config *cfg,
+    profiler_t *prof,
+    const ranc_model *model,
+    uint64_t ticks,
+    FILE *out_fp,
+    output_collector *collector,
+    const ranc_core_trace *trace,
+    sim_tick_hook hook,
+    void *ctx)
 {
     const ranc_core *ob;
 
@@ -316,8 +356,13 @@ static int sim_run_fp_internal(
             }
         }
 
-        /* 2. Ghi output cua tick truoc va xoa OutputBus. */
-        rc = write_output_line(&bus, ob, out_fp);
+        /* 2. Goi hook (neu co), roi ghi output cua tick truoc va xoa OutputBus. */
+        if (hook != NULL && t > 1) {
+            rc = hook(ctx, &bus, t - 1);
+        }
+        if (rc == RANC_OK) {
+            rc = write_output_line(&bus, ob, out_fp);
+        }
 
         /* 3. Bom packet dau vao cua tick hien tai. */
         if (rc == RANC_OK) {
@@ -473,6 +518,13 @@ int sim_run(
     uint64_t ticks,
     const char *out_dir)
 {
+    return sim_run_dir_hook(g, cfg, prof, model, ticks, out_dir, NULL, NULL);
+}
+
+int sim_run_dir_hook(ranc_grid *g, const ranc_config *cfg, profiler_t *prof,
+                     const ranc_model *model, uint64_t ticks,
+                     const char *out_dir, sim_tick_hook hook, void *ctx)
+{
     char path[1024];
 
     FILE *fp;
@@ -504,14 +556,7 @@ int sim_run(
         return RANC_ERR_IO;
     }
 
-    rc = sim_run_fp(
-        g,
-        cfg,
-        prof,
-        model,
-        ticks,
-        fp
-    );
+    rc = sim_run_hook(g, cfg, prof, model, ticks, fp, hook, ctx);
 
     if (fclose(fp) != 0 && rc == RANC_OK) {
         rc = RANC_ERR_IO;

@@ -38,6 +38,17 @@ int sim_run_fp(
     FILE *out_fp
 );
 
+/* Ham goi lai moi tick, ngay truoc khi output bus in dong cua no:
+ * bus chua cac spike sinh ra trong tick 'gen_tick' (1..ticks-1).
+ * Tra RANC_OK de chay tiep, ma am de dung mo phong (ma do duoc tra ve). */
+typedef int (*sim_tick_hook)(void *ctx, const output_bus *bus,
+                             uint64_t gen_tick);
+
+/* Nhu sim_run_fp, co them hook (co the NULL). */
+int sim_run_hook(ranc_grid *g, const ranc_config *cfg, profiler_t *prof,
+                 const ranc_model *model, uint64_t ticks, FILE *out_fp,
+                 sim_tick_hook hook, void *ctx);
+
 /*
  * Chay simulation va thu thap output spikes
  * qua OutputCollector sau moi tick.
@@ -90,7 +101,12 @@ int sim_run(
     const char *out_dir
 );
 
-/* Tao thu muc, ke ca cac thu muc cha. */
+/* Nhu sim_run, co them hook (co the NULL). */
+int sim_run_dir_hook(ranc_grid *g, const ranc_config *cfg, profiler_t *prof,
+                     const ranc_model *model, uint64_t ticks,
+                     const char *out_dir, sim_tick_hook hook, void *ctx);
+
+/* Tao thu muc, ke ca cac thu muc cha (nhu mkdir -p); da ton tai thi OK. */
 int sim_make_dir(const char *path);
 
 /* Ghep dir/name vao buf. */

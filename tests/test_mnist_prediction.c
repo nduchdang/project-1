@@ -15,7 +15,6 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <sys/stat.h>
 
 #define MNIST_IMAGES "data/mnist/t10k-images-idx3-ubyte"
 #define MNIST_LABELS "data/mnist/t10k-labels-idx1-ubyte"
@@ -234,17 +233,12 @@ static void test_mnist_simulation_prediction(void)
      * 6. Initialize Trace Writer.
      * ----------------------------------------------------- */
 
-    if (mkdir(TRACE_DIR) != 0) {
-    /* Directory may already exist. */
-    struct stat st;
-
-    if (stat(TRACE_DIR, &st) != 0 ||
-        (st.st_mode & S_IFDIR) == 0) {
+    /* Tao thu muc trace (chay duoc tren ca Windows va Linux). */
+    if (sim_make_dir(TRACE_DIR) != RANC_OK) {
         fprintf(stderr, "Cannot create trace directory\n");
         CHECK(0);
         goto cleanup;
     }
-}
 
     rc = trace_writer_open(
         &writer,
@@ -393,6 +387,17 @@ cleanup:
 int main(void)
 {
     printf("\n========== MNIST SIMULATION PREDICTION TEST ==========\n");
+
+    /* Bo MNIST khong nam trong repo (.gitignore): khong co thi bo qua,
+     * giong tests/test_mnist.c. */
+    {
+        FILE *probe = fopen(MNIST_IMAGES, "rb");
+        if (probe == NULL) {
+            printf("  SKIP: khong thay %s\n", MNIST_IMAGES);
+            return 0;
+        }
+        fclose(probe);
+    }
 
     RUN(test_mnist_simulation_prediction);
 
