@@ -152,7 +152,7 @@ Workload như mục 2 (10 ảnh MNIST, config 1).
 
 - NoC giao packet ngay trong tick (giống bản gốc), chỉ đếm hop, không mô
   phỏng trễ hay tắc nghẽn.
-- `axon_scan = active` chưa được neuron block dùng nên chưa đo được.
+- `axon_scan = active` được đo cùng thí nghiệm tile, xem `results/README.md`.
 - Model MNIST là model tổng hợp; số đếm phụ thuộc kích thước và số spike nên
   đủ để so sánh chiến lược, nhưng độ chính xác (12,5% trên 200 ảnh) không có
   ý nghĩa. Cần model TEA đã huấn luyện để báo cáo độ chính xác.
