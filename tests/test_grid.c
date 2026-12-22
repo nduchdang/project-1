@@ -159,7 +159,6 @@ static void stubs_link_and_report(void)
     output_bus_init(&bus);
 
     csram_row_default(&row);
-    
     CHECK_EQ(core_controller_tick(&g, &g.cores[0], &cfg, 1, &bus),
              RANC_ERR_NOT_IMPLEMENTED);
     CHECK_EQ(noc_send(&g, 3, &pkt), RANC_ERR_NOT_IMPLEMENTED);
