@@ -9,22 +9,26 @@
 #include "ranc_config.h"
 #include "profiler.h"
 #include "ranc_status.h"
+#include "trace_writer.h"
 #include "test_util.h"
 
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <sys/stat.h>
 
-/* MNIST test dataset. */
 #define MNIST_IMAGES "data/mnist/t10k-images-idx3-ubyte"
 #define MNIST_LABELS "data/mnist/t10k-labels-idx1-ubyte"
 
-/* Synthetic Config 1 model generated before running this test. */
 #define MODEL_PATH "fixtures/config1_model.json"
-
 #define MNIST_TICKS 3u
 
+#define TRACE_DIR "build/traces"
+#define CORE_INPUTS_TRACE "build/traces/core_inputs.csv"
+#define NEURON_SPIKES_TRACE "build/traces/neuron_spikes.csv"
+
 /* =========================================================
- * TEST: ONE REAL MNIST IMAGE THROUGH THE FULL PIPELINE
+ * TEST: ONE REAL MNIST IMAGE THROUGH FULL PIPELINE + TRACE
  * ========================================================= */
 
 static void test_mnist_simulation_prediction(void)
@@ -38,8 +42,10 @@ static void test_mnist_simulation_prediction(void)
     profiler_t prof = {0};
     output_collector collector = {0};
 
-    uint8_t pixels[MNIST_IMAGE_SIZE];
+    trace_writer writer = {0};
+    ranc_core_trace trace = {0};
 
+    uint8_t pixels[MNIST_IMAGE_SIZE];
     float scores[10] = {0};
 
     uint32_t prediction = UINT32_MAX;
@@ -56,6 +62,7 @@ static void test_mnist_simulation_prediction(void)
     int grid_ready = 0;
     int model_ready = 0;
     int collector_ready = 0;
+    int trace_ready = 0;
 
     const float *image_data;
 
@@ -101,7 +108,6 @@ static void test_mnist_simulation_prediction(void)
     /*
      * MNIST Loader returns normalized FLOAT32 [0,1].
      * Input Mapping expects raw uint8 pixels [0,255].
-     * Reconstruct the original pixel values.
      */
     image_data = (const float *)image->data;
 
@@ -116,7 +122,6 @@ static void test_mnist_simulation_prediction(void)
         }
 
         raw_value = value * 255.0f + 0.5f;
-
         pixels[i] = (uint8_t)raw_value;
     }
 
@@ -170,7 +175,6 @@ static void test_mnist_simulation_prediction(void)
         goto cleanup;
     }
 
-    /* Config 1 has 250 output neurons. */
     CHECK_EQ(model.num_outputs, 250u);
 
     if (model.num_outputs != 250u) {
@@ -227,17 +231,56 @@ static void test_mnist_simulation_prediction(void)
     );
 
     /* -----------------------------------------------------
-     * 6. Run the actual simulator and collect output spikes.
+     * 6. Initialize Trace Writer.
      * ----------------------------------------------------- */
 
-    rc = sim_run_fp_with_collector(
+    if (mkdir(TRACE_DIR) != 0) {
+    /* Directory may already exist. */
+    struct stat st;
+
+    if (stat(TRACE_DIR, &st) != 0 ||
+        (st.st_mode & S_IFDIR) == 0) {
+        fprintf(stderr, "Cannot create trace directory\n");
+        CHECK(0);
+        goto cleanup;
+    }
+}
+
+    rc = trace_writer_open(
+        &writer,
+        CORE_INPUTS_TRACE,
+        NEURON_SPIKES_TRACE
+    );
+
+    CHECK_EQ(rc, 0);
+
+    if (rc != 0) {
+        goto cleanup;
+    }
+
+    trace_ready = 1;
+
+    rc = trace_writer_bind(&writer, &trace);
+
+    CHECK_EQ(rc, 0);
+
+    if (rc != 0) {
+        goto cleanup;
+    }
+
+    /* -----------------------------------------------------
+     * 7. Run simulation with collector and trace.
+     * ----------------------------------------------------- */
+
+    rc = sim_run_fp_with_collector_and_trace(
         &grid,
         &cfg,
         &prof,
         &model,
         MNIST_TICKS,
         NULL,
-        &collector
+        &collector,
+        &trace
     );
 
     CHECK_EQ(rc, RANC_OK);
@@ -246,8 +289,10 @@ static void test_mnist_simulation_prediction(void)
         goto cleanup;
     }
 
+    CHECK_EQ(trace_writer_status(&writer), 0);
+
     /* -----------------------------------------------------
-     * 7. Verify collected spike counts.
+     * 8. Verify collected spike counts.
      * ----------------------------------------------------- */
 
     for (i = 0; i < collector.num_outputs; i++) {
@@ -257,7 +302,7 @@ static void test_mnist_simulation_prediction(void)
     CHECK_EQ(collected_sum, collector.total_spikes);
 
     /* -----------------------------------------------------
-     * 8. Run AdditivePooling and Prediction.
+     * 9. Run AdditivePooling and Prediction.
      * ----------------------------------------------------- */
 
     rc = prediction_from_output_collector(
@@ -284,11 +329,10 @@ static void test_mnist_simulation_prediction(void)
         score_sum += scores[i];
     }
 
-    /* Every output neuron belongs to exactly one class. */
     CHECK(score_sum == (float)collected_sum);
 
     /* -----------------------------------------------------
-     * 9. Print inference result.
+     * 10. Print inference and trace result.
      * ----------------------------------------------------- */
 
     printf("\nMNIST E2E RESULT\n");
@@ -309,13 +353,20 @@ static void test_mnist_simulation_prediction(void)
     printf("  Match           : %s\n",
            prediction == (uint32_t)label ? "YES" : "NO");
 
+    printf("\nTRACE OUTPUT\n");
+    printf("  Core inputs     : %s\n", CORE_INPUTS_TRACE);
+    printf("  Neuron spikes   : %s\n", NEURON_SPIKES_TRACE);
+
     /*
      * Model weights are synthetic.
      * Prediction mismatch is NOT a test failure.
-     * This test verifies pipeline execution, not accuracy.
      */
 
 cleanup:
+    if (trace_ready) {
+        CHECK_EQ(trace_writer_close(&writer), 0);
+    }
+
     if (collector_ready) {
         output_collector_free(&collector);
     }
@@ -347,4 +398,3 @@ int main(void)
 
     return TEST_RESULT();
 }
-

@@ -6,19 +6,75 @@
 #include "grid.h"
 #include "output_bus.h"
 #include "ranc_config.h"
+#include "csram_row.h"
 
-/* Chay mot tick cho core c (cai dat o src/core_controller.c):
- *   1) sched_read_current: lay spike cua A axon, 1 lan moi tick;
- *   2) voi moi dong can quet (row_scan = all: 0..N-1; used: 0..used-1):
- *      core_sram_read -> csram_row_decode -> neuron_block_run
- *      -> neu ban: noc_send packet {dx, dy, dst_axon, dst_tick}; NoC giao
- *         cho scheduler core dich hoac output bus (cong dst_axon) qua 'out'
- *      -> ghi lai: full_row = csram_row_encode + core_sram_write,
- *                  potential = chi truong v (core_sram_write_bits);
- *   3) sched_clear_current.
- * KHONG goi sched_advance (sim_run lam). O output bus: tra RANC_OK, khong lam gi.
- * Loi tra ngay ma loi (am); dong dang xu ly chua duoc ghi lai. */
-int core_controller_tick(ranc_grid *g, ranc_core *c, const ranc_config *cfg,
-                         uint64_t tick, output_bus *out);
+/*
+ * Callback ghi nhận vector axon đầu vào của một Core.
+ *
+ * axon_spikes:
+ *     Bit vector biểu diễn trạng thái spike của các axon.
+ *
+ * num_axons:
+ *     Số axon của Core.
+ */
+typedef void (*ranc_core_input_trace_fn)(
+    void *user,
+    uint64_t tick,
+    uint32_t core_id,
+    const uint64_t *axon_spikes,
+    uint32_t num_axons
+);
+
+/*
+ * Callback ghi nhận neuron phát spike.
+ *
+ * row chứa thông tin cấu hình neuron:
+ * connection, weights, leak, threshold,
+ * destination offset và destination axon.
+ */
+typedef void (*ranc_neuron_spike_trace_fn)(
+    void *user,
+    uint64_t tick,
+    uint32_t core_id,
+    uint32_t neuron_id,
+    const csram_row_t *row
+);
+
+/* Các callback trace tùy chọn. */
+typedef struct ranc_core_trace {
+    void *user;
+
+    ranc_core_input_trace_fn on_core_input;
+
+    ranc_neuron_spike_trace_fn on_neuron_spike;
+
+} ranc_core_trace;
+
+
+/*
+ * Hàm Core Controller hiện tại.
+ * Giữ lại API cũ để không ảnh hưởng những nơi đang sử dụng.
+ */
+int core_controller_tick(
+    ranc_grid *g,
+    ranc_core *c,
+    const ranc_config *cfg,
+    uint64_t tick,
+    output_bus *out
+);
+
+
+/*
+ * Phiên bản có hỗ trợ trace.
+ * trace có thể là NULL nếu không cần ghi dữ liệu.
+ */
+int core_controller_tick_traced(
+    ranc_grid *g,
+    ranc_core *c,
+    const ranc_config *cfg,
+    uint64_t tick,
+    output_bus *out,
+    const ranc_core_trace *trace
+);
 
 #endif

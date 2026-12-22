@@ -10,6 +10,7 @@
 #include <errno.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
 
 #if defined(_WIN32)
 #include <direct.h>
@@ -227,12 +228,13 @@ static int sched_idle(const scheduler *s)
  * Ham noi bo thuc hien simulation.
  *
  * collector == NULL:
- *     Chi chay simulator nhu phien ban cu.
+ *     Khong thu thap output vao OutputCollector.
  *
- * collector != NULL:
- *     Thu thap output spikes sau moi tick.
+ * trace == NULL:
+ *     Khong ghi trace.
  *
- * OutputCollector phai duoc khoi tao truoc khi goi.
+ * collector va trace deu khong NULL:
+ *     Vua thu thap output vua ghi trace.
  */
 static int sim_run_fp_internal(
     ranc_grid *g,
@@ -241,7 +243,8 @@ static int sim_run_fp_internal(
     const ranc_model *model,
     uint64_t ticks,
     FILE *out_fp,
-    output_collector *collector)
+    output_collector *collector,
+    const ranc_core_trace *trace)
 {
     const ranc_core *ob;
 
@@ -265,7 +268,6 @@ static int sim_run_fp_internal(
 
     /*
      * Kiem tra OutputCollector neu duoc yeu cau.
-     * So output phai khop voi output bus cua grid.
      */
     if (collector != NULL) {
         if (ob == NULL ||
@@ -290,7 +292,6 @@ static int sim_run_fp_internal(
 
     /*
      * Thu thap output cua tick 0.
-     * Chua flush OutputBus nen spike van con day du.
      */
     if (rc == RANC_OK && collector != NULL) {
         rc = output_collector_collect_tick(
@@ -337,21 +338,19 @@ static int sim_run_fp_internal(
                 continue;
             }
 
-            rc = core_controller_tick(
+            rc = core_controller_tick_traced(
                 g,
                 c,
                 cfg,
                 t,
-                &bus
+                &bus,
+                trace
             );
         }
 
         /*
          * 5. Thu thap output sau khi tat ca core
          * da xu ly xong tick hien tai.
-         *
-         * Khong thu thap ngay sau tung core vi nhieu
-         * core co the cung gui spike vao OutputBus.
          */
         if (rc == RANC_OK && collector != NULL) {
             rc = output_collector_collect_tick(
@@ -361,6 +360,8 @@ static int sim_run_fp_internal(
             );
         }
     }
+
+
 
     /* Giai phong OutputBus. */
     output_bus_free(&bus);
@@ -381,9 +382,7 @@ static int sim_run_fp_internal(
 
 /*
  * API cu.
- *
- * Giu nguyen hanh vi cua simulator.
- * Khong thu thap output vao OutputCollector rieng.
+ * Khong thu thap output va khong ghi trace.
  */
 int sim_run_fp(
     ranc_grid *g,
@@ -400,15 +399,13 @@ int sim_run_fp(
         model,
         ticks,
         out_fp,
+        NULL,
         NULL
     );
 }
 
 /*
- * API moi.
- *
- * Chay simulation va thu thap output spikes
- * qua OutputCollector sau moi tick.
+ * Chay simulation va thu thap output spikes.
  */
 int sim_run_fp_with_collector(
     ranc_grid *g,
@@ -430,7 +427,37 @@ int sim_run_fp_with_collector(
         model,
         ticks,
         out_fp,
-        collector
+        collector,
+        NULL
+    );
+}
+
+/*
+ * Chay simulation voi ca OutputCollector va Trace.
+ */
+int sim_run_fp_with_collector_and_trace(
+    ranc_grid *g,
+    const ranc_config *cfg,
+    profiler_t *prof,
+    const ranc_model *model,
+    uint64_t ticks,
+    FILE *out_fp,
+    output_collector *collector,
+    const ranc_core_trace *trace)
+{
+    if (collector == NULL || trace == NULL) {
+        return RANC_ERR_ARG;
+    }
+
+    return sim_run_fp_internal(
+        g,
+        cfg,
+        prof,
+        model,
+        ticks,
+        out_fp,
+        collector,
+        trace
     );
 }
 
