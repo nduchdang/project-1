@@ -18,17 +18,11 @@ Bốn ý chính, mỗi ý có số liệu ở mục 4:
 
 ## 2. Việc cần làm trước tiên: gộp nhánh `t34-compute-tile`
 
-Nhánh này chưa có trên GitHub, mới ở dạng file `t34-compute-tile.bundle` (trong
-thư viện của project). Trong tài liệu này, nguồn ghi **(t34)** chỉ có sau khi
-gộp. Lệnh gộp, chạy trong PowerShell ở thư mục project-1:
-
-```powershell
-git fetch "$HOME\Downloads\t34-compute-tile.bundle" t34-compute-tile:t34-compute-tile
-git push -u origin t34-compute-tile
-```
-
-Sau đó mở PR vào `main`. Nhánh dựa trên đúng `main` hiện tại (b27cd11). Ngày 23/12
-đã build nhánh này trên Windows ở một bản clone riêng: `make test` qua hết.
+Nhánh đã có trên GitHub từ 23/12, chưa gộp vào `main`. Trong tài liệu này, nguồn
+ghi **(t34)** chỉ có trên `main` sau khi gộp. Việc còn lại là
+[mở PR](https://github.com/nduchdang/project-1/compare/main...t34-compute-tile?expand=1)
+và gộp. Nhánh dựa trên đúng `main` hiện tại (b27cd11). Ngày 23/12 đã build nhánh
+này trên Windows ở một bản clone riêng: `make test` qua hết.
 
 Plan N01–N11 trong [báo cáo tiến độ](bao_cao_tien_do.md) được viết khi chưa thấy
 nhánh này. Sau khi gộp, trạng thái đổi như sau:
