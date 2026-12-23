@@ -26,6 +26,11 @@ Trạng thái hiện tại:
 - **T37**: chốt định dạng config; **T42**: `docs/bao_cao_phan_B.md`;
   **T43**: `scripts/demo.py`.
 
+## Tài liệu báo cáo
+
+Bắt đầu từ [kế hoạch viết báo cáo](docs/ke_hoach_bao_cao.md): dàn ý, nguồn của
+từng số liệu, việc còn lại và link tới mọi tài liệu khác.
+
 ## Build và test
 
 Cần `gcc` (C11) và GNU `make`.
