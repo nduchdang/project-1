@@ -394,16 +394,16 @@ Mô hình chu kỳ: 1 chu kỳ mỗi dòng đọc, 1 chu kỳ mỗi axon trên m
 
 Số phép toán và số bit SRAM không đổi. Tốc độ không tăng tuyến tính vì load và store vẫn tuần tự: ở core lớn nhất, 2.252 chu kỳ mỗi tick là phần cố định.
 
-### 9.3. E2: kích thước tile (4 compute unit)
+### 9.3. E2: kích thước tile (1 compute unit)
 
 | Tile | Load = compute call | Store call | Chu kỳ / tick | KB đọc, `active` | Chu kỳ / tick, `active` |
 |---|---:|---:|---:|---:|---:|
-| 8 × 8 | 208.896 | 6.528 | 24.380 | 1.786 | 17.189 |
-| 16 × 16 | 52.224 | 3.264 | 20.380 | 1.962 | 13.253 |
-| 32 × 32 | 13.056 | 1.632 | 18.380 | 2.118 | 11.271 |
-| 64 × 64 | 3.264 | 816 | 17.380 | 2.147 | 10.279 |
-| 128 × 128 | 1.224 | 612 | 16.880 | 2.204 | 9.782 |
-| 256 × 256 | 510 | 510 | 16.630 | 2.295 | 9.534 |
+| 8 × 8 | 208.896 | 6.528 | 72.252 | 1.786 | 44.010 |
+| 16 × 16 | 52.224 | 3.264 | 68.252 | 1.962 | 40.074 |
+| 32 × 32 | 13.056 | 1.632 | 66.252 | 2.118 | 38.092 |
+| 64 × 64 | 3.264 | 816 | 65.252 | 2.147 | 37.099 |
+| 128 × 128 | 1.224 | 612 | 64.752 | 2.204 | 36.603 |
+| 256 × 256 | 510 | 510 | 64.502 | 2.295 | 36.355 |
 
 Ba cột đầu là `axon_scan = all`; ở chế độ này mọi tile đều đọc 2.319 KB.
 
@@ -422,6 +422,10 @@ Cấu hình tile 32 × 32, 8 compute unit, `row_scan = used`, `axon_scan = activ
 | Chu kỳ mô phỏng | 660.632.100 | 67.911.676 | 9,7 lần |
 | Bit đọc + ghi SRAM | 20.729.905.152 | 1.759.988.148 | 11,8 lần |
 | Accuracy | 92,19% | 92,19% | output giống từng byte |
+
+Cấu hình này là cấu hình nhanh nhất trong ngân sách tối đa 8 compute unit và 1 KB bộ đệm tile mỗi core (giả định của nhóm), chọn từ 264 cấu hình quét chéo. Nếu không giới hạn phần cứng, 32 compute unit luôn nhanh hơn. Số liệu: `results/combo/`.
+
+![Chu kỳ và lưu lượng SRAM của các cấu hình](../results/combo/pareto.svg)
 
 ## 10. Hạn chế và hướng phát triển
 
@@ -473,6 +477,7 @@ make && make test
 python scripts/ref_model.py build/eval10k/output.txt
 # thí nghiệm ở mục 9 -> results/arch/
 python scripts/sweep_arch.py
+python scripts/sweep_combo.py
 ```
 
 ## Phụ lục B. Quy ước diễn giải chỉ số
