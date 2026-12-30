@@ -1,0 +1,34 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='720' height='440' viewBox='0 0 720 440' role='img'>
+<title>Chu kỳ mô phỏng khi thêm từng thay đổi</title>
+<rect width='100%' height='100%' fill='#ffffff'/>
+<text x='80' y='26' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='16' font-weight='600' fill='#191919'>Chu kỳ mô phỏng khi thêm từng thay đổi</text>
+<text x='80' y='46' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#666666'>mỗi dòng thêm một thay đổi; model đã huấn luyện, 100 ảnh</text>
+<line x1='260.0' x2='260.0' y1='94' y2='410' stroke='#b3b3b3'/>
+<text x='260.0' y='426' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>0</text>
+<line x1='355.0' x2='355.0' y1='94' y2='410' stroke='#e6e6e6'/>
+<text x='355.0' y='426' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>2M</text>
+<line x1='450.0' x2='450.0' y1='94' y2='410' stroke='#e6e6e6'/>
+<text x='450.0' y='426' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>4M</text>
+<line x1='545.0' x2='545.0' y1='94' y2='410' stroke='#e6e6e6'/>
+<text x='545.0' y='426' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>6M</text>
+<line x1='640.0' x2='640.0' y1='94' y2='410' stroke='#e6e6e6'/>
+<text x='640.0' y='426' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>8M</text>
+<text x='252' y='126.3' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919' text-anchor='end'>gốc</text>
+<path d='M260.0,100.0 h316.0 a4,4 0 0 1 4,4 v36.7 a4,4 0 0 1 -4,4 h-316.0 z' fill='#257de0'><title>gốc: 6,737,100 chu kỳ</title></path>
+<text x='586.0' y='126.3' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666'>6,7M</text>
+<text x='252' y='179.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919' text-anchor='end'>+ chỉ đọc dòng có neuron</text>
+<path d='M260.0,152.7 h308.5 a4,4 0 0 1 4,4 v36.7 a4,4 0 0 1 -4,4 h-308.5 z' fill='#257de0'><title>+ chỉ đọc dòng có neuron: 6,579,204 chu kỳ</title></path>
+<text x='578.5' y='179.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666'>6,6M</text>
+<text x='252' y='231.7' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919' text-anchor='end'>+ chỉ ghi điện thế</text>
+<path d='M260.0,205.3 h308.5 a4,4 0 0 1 4,4 v36.7 a4,4 0 0 1 -4,4 h-308.5 z' fill='#257de0'><title>+ chỉ ghi điện thế: 6,579,204 chu kỳ</title></path>
+<text x='578.5' y='231.7' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666'>6,6M</text>
+<text x='252' y='284.3' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919' text-anchor='end'>+ tile 32 × 32</text>
+<path d='M260.0,258.0 h317.0 a4,4 0 0 1 4,4 v36.7 a4,4 0 0 1 -4,4 h-317.0 z' fill='#257de0'><title>+ tile 32 × 32: 6,757,704 chu kỳ</title></path>
+<text x='587.0' y='284.3' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666'>6,8M</text>
+<text x='252' y='337.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919' text-anchor='end'>+ bỏ tile không có spike</text>
+<path d='M260.0,310.7 h180.6 a4,4 0 0 1 4,4 v36.7 a4,4 0 0 1 -4,4 h-180.6 z' fill='#257de0'><title>+ bỏ tile không có spike: 3,885,404 chu kỳ</title></path>
+<text x='450.6' y='337.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666'>3,9M</text>
+<text x='252' y='389.7' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919' text-anchor='end'>+ 8 compute unit</text>
+<path d='M260.0,363.3 h29.1 a4,4 0 0 1 4,4 v36.7 a4,4 0 0 1 -4,4 h-29.1 z' fill='#257de0'><title>+ 8 compute unit: 696,166 chu kỳ</title></path>
+<text x='299.1' y='389.7' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666'>696,2k</text>
+</svg>

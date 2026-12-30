@@ -1,0 +1,34 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='720' height='440' viewBox='0 0 720 440' role='img'>
+<title>Lưu lượng SRAM khi thêm từng thay đổi</title>
+<rect width='100%' height='100%' fill='#ffffff'/>
+<text x='80' y='26' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='16' font-weight='600' fill='#191919'>Lưu lượng SRAM khi thêm từng thay đổi</text>
+<text x='80' y='46' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#666666'>mỗi dòng thêm một thay đổi; model đã huấn luyện, 100 ảnh</text>
+<line x1='260.0' x2='260.0' y1='94' y2='410' stroke='#b3b3b3'/>
+<text x='260.0' y='426' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>0</text>
+<line x1='355.0' x2='355.0' y1='94' y2='410' stroke='#e6e6e6'/>
+<text x='355.0' y='426' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>60M</text>
+<line x1='450.0' x2='450.0' y1='94' y2='410' stroke='#e6e6e6'/>
+<text x='450.0' y='426' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>120M</text>
+<line x1='545.0' x2='545.0' y1='94' y2='410' stroke='#e6e6e6'/>
+<text x='545.0' y='426' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>180M</text>
+<line x1='640.0' x2='640.0' y1='94' y2='410' stroke='#e6e6e6'/>
+<text x='640.0' y='426' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>240M</text>
+<text x='252' y='126.3' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919' text-anchor='end'>gốc</text>
+<path d='M260.0,100.0 h330.7 a4,4 0 0 1 4,4 v36.7 a4,4 0 0 1 -4,4 h-330.7 z' fill='#257de0'><title>gốc: 211,402,752 bit</title></path>
+<text x='600.7' y='126.3' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666'>211,4M</text>
+<text x='252' y='179.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919' text-anchor='end'>+ chỉ đọc dòng có neuron</text>
+<path d='M260.0,152.7 h56.1 a4,4 0 0 1 4,4 v36.7 a4,4 0 0 1 -4,4 h-56.1 z' fill='#257de0'><title>+ chỉ đọc dòng có neuron: 37,986,432 bit</title></path>
+<text x='326.1' y='179.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666'>38M</text>
+<text x='252' y='231.7' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919' text-anchor='end'>+ chỉ ghi điện thế</text>
+<path d='M260.0,205.3 h26.8 a4,4 0 0 1 4,4 v36.7 a4,4 0 0 1 -4,4 h-26.8 z' fill='#257de0'><title>+ chỉ ghi điện thế: 19,457,724 bit</title></path>
+<text x='296.8' y='231.7' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666'>19,5M</text>
+<text x='252' y='284.3' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919' text-anchor='end'>+ tile 32 × 32</text>
+<path d='M260.0,258.0 h26.8 a4,4 0 0 1 4,4 v36.7 a4,4 0 0 1 -4,4 h-26.8 z' fill='#257de0'><title>+ tile 32 × 32: 19,457,724 bit</title></path>
+<text x='296.8' y='284.3' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666'>19,5M</text>
+<text x='252' y='337.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919' text-anchor='end'>+ bỏ tile không có spike</text>
+<path d='M260.0,310.7 h24.2 a4,4 0 0 1 4,4 v36.7 a4,4 0 0 1 -4,4 h-24.2 z' fill='#257de0'><title>+ bỏ tile không có spike: 17,814,716 bit</title></path>
+<text x='294.2' y='337.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666'>17,8M</text>
+<text x='252' y='389.7' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919' text-anchor='end'>+ 8 compute unit</text>
+<path d='M260.0,363.3 h24.2 a4,4 0 0 1 4,4 v36.7 a4,4 0 0 1 -4,4 h-24.2 z' fill='#257de0'><title>+ 8 compute unit: 17,814,716 bit</title></path>
+<text x='294.2' y='389.7' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666'>17,8M</text>
+</svg>
