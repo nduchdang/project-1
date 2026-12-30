@@ -5,7 +5,7 @@ Cach dung (tu thu muc goc repo):
 
 Cac buoc:
   1. build (make) neu chua co build/ranc_sim;
-  2. sinh model config 1 tong hop (scripts/gen_config1_model.py, seed 1);
+  2. dung model da huan luyen mnist_output/mnist_config_1.json;
   3. baseline: cau hinh goc, N anh MNIST (neu co data/mnist) hoac
      fixtures/rand_s1.json;
   4. thi nghiem: row_scan=used + writeback=potential, cung workload;
@@ -74,11 +74,9 @@ def main():
     bench = os.path.join(base, "benchmark.csv")
 
     if os.path.exists(MNIST):
-        model = os.path.join(ROOT, "build", "config1_synth.json")
-        subprocess.run([sys.executable, os.path.join(ROOT, "scripts",
-                        "gen_config1_model.py"), "1", model], check=True)
+        model = os.path.join("mnist_output", "mnist_config_1.json")
         workload = ["--model", model, "--mnist", MNIST, "--images", str(n)]
-        desc = "%d anh MNIST, model config 1 tong hop" % n
+        desc = "%d anh MNIST, model da huan luyen" % n
     else:
         workload = ["--model", os.path.join("fixtures", "rand_s1.json"),
                     "--ticks", "20"]

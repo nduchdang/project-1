@@ -1,38 +1,38 @@
 <svg xmlns='http://www.w3.org/2000/svg' width='720' height='440' viewBox='0 0 720 440' role='img'>
-<title>Bit doc SRAM theo dung luong SRAM</title>
+<title>Quét cả SRAM thì SRAM càng lớn càng tốn</title>
 <rect width='100%' height='100%' fill='#ffffff'/>
-<text x='80' y='26' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='16' font-weight='600' fill='#191919'>Bit doc SRAM theo dung luong SRAM</text>
-<text x='80' y='46' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#666666'>N = so dong vua SRAM; model dung 16 dong/core; row_scan all vs used</text>
+<text x='80' y='26' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='16' font-weight='600' fill='#191919'>Quét cả SRAM thì SRAM càng lớn càng tốn</text>
+<text x='80' y='46' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#666666'>N = số dòng vừa SRAM; model MNIST đã huấn luyện, 100 ảnh; 4 và 8 KB không nạp được model</text>
 <line x1='80' x2='570' y1='384.0' y2='384.0' stroke='#b3b3b3' stroke-width='1'/>
 <text x='72' y='388.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='end'>0</text>
 <line x1='80' x2='570' y1='311.5' y2='311.5' stroke='#e6e6e6' stroke-width='1'/>
-<text x='72' y='315.5' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='end'>30M</text>
+<text x='72' y='315.5' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='end'>150M</text>
 <line x1='80' x2='570' y1='239.0' y2='239.0' stroke='#e6e6e6' stroke-width='1'/>
-<text x='72' y='243.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='end'>60M</text>
+<text x='72' y='243.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='end'>300M</text>
 <line x1='80' x2='570' y1='166.5' y2='166.5' stroke='#e6e6e6' stroke-width='1'/>
-<text x='72' y='170.5' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='end'>90M</text>
+<text x='72' y='170.5' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='end'>450M</text>
 <line x1='80' x2='570' y1='94.0' y2='94.0' stroke='#e6e6e6' stroke-width='1'/>
-<text x='72' y='98.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='end'>120M</text>
-<text x='16' y='239.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' transform='rotate(-90 16 239.0)' text-anchor='middle'>bit SRAM_READ</text>
-<text x='80.0' y='402' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>4KB</text>
-<text x='202.5' y='402' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>8KB</text>
-<text x='325.0' y='402' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>16KB</text>
+<text x='72' y='98.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='end'>600M</text>
+<text x='16' y='239.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' transform='rotate(-90 16 239.0)' text-anchor='middle'>bit đọc SRAM</text>
+<text x='80.0' y='402' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>11,5KB</text>
+<text x='174.3' y='402' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>16KB</text>
+<text x='372.1' y='402' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>32KB</text>
 <text x='570.0' y='402' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>64KB</text>
-<text x='325.0' y='428' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>dung luong CSRAM moi core</text>
+<text x='325.0' y='428' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>dung lượng SRAM mỗi core</text>
 <rect x='80' y='63' width='14' height='3' rx='1.5' fill='#257de0'/>
-<text x='99' y='68' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919'>row_scan=all</text>
-<rect x='207' y='63' width='14' height='3' rx='1.5' fill='#f47230'/>
-<text x='226' y='68' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919'>row_scan=used</text>
-<polyline fill='none' stroke='#257de0' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' points='80.0,366.6 202.5,349.2 325.0,314.3 570.0,105.4'/>
-<circle cx='80.0' cy='366.6' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>row_scan=all, dung luong CSRAM moi core = 4KB: 7,205,440 bit</title></circle>
-<circle cx='202.5' cy='349.2' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>row_scan=all, dung luong CSRAM moi core = 8KB: 14,410,880 bit</title></circle>
-<circle cx='325.0' cy='314.3' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>row_scan=all, dung luong CSRAM moi core = 16KB: 28,821,760 bit</title></circle>
-<circle cx='570.0' cy='105.4' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>row_scan=all, dung luong CSRAM moi core = 64KB: 115,287,040 bit</title></circle>
-<polyline fill='none' stroke='#f47230' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' points='80.0,382.9 202.5,382.9 325.0,382.9 570.0,382.9'/>
-<circle cx='80.0' cy='382.9' r='4' fill='#f47230' stroke='#ffffff' stroke-width='2'><title>row_scan=used, dung luong CSRAM moi core = 4KB: 471,040 bit</title></circle>
-<circle cx='202.5' cy='382.9' r='4' fill='#f47230' stroke='#ffffff' stroke-width='2'><title>row_scan=used, dung luong CSRAM moi core = 8KB: 471,040 bit</title></circle>
-<circle cx='325.0' cy='382.9' r='4' fill='#f47230' stroke='#ffffff' stroke-width='2'><title>row_scan=used, dung luong CSRAM moi core = 16KB: 471,040 bit</title></circle>
-<circle cx='570.0' cy='382.9' r='4' fill='#f47230' stroke='#ffffff' stroke-width='2'><title>row_scan=used, dung luong CSRAM moi core = 64KB: 471,040 bit</title></circle>
-<text x='580' y='109.4' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919'><tspan font-weight='600'>row_scan=all</tspan> 115.3M</text>
-<text x='580' y='386.9' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919'><tspan font-weight='600'>row_scan=used</tspan> 471k</text>
+<text x='99' y='68' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919'>quét mọi dòng</text>
+<rect x='214' y='63' width='14' height='3' rx='1.5' fill='#f47230'/>
+<text x='233' y='68' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919'>chỉ dòng có neuron</text>
+<polyline fill='none' stroke='#257de0' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' points='80.0,332.9 174.3,313.0 372.1,241.9 570.0,99.8'/>
+<circle cx='80.0' cy='332.9' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>quét mọi dòng, dung lượng SRAM mỗi core = 11.5KB: 105,701,376 bit</title></circle>
+<circle cx='174.3' cy='313.0' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>quét mọi dòng, dung lượng SRAM mỗi core = 16KB: 146,990,976 bit</title></circle>
+<circle cx='372.1' cy='241.9' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>quét mọi dòng, dung lượng SRAM mỗi core = 32KB: 293,981,952 bit</title></circle>
+<circle cx='570.0' cy='99.8' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>quét mọi dòng, dung lượng SRAM mỗi core = 64KB: 587,963,904 bit</title></circle>
+<polyline fill='none' stroke='#f47230' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' points='80.0,374.8 174.3,374.8 372.1,374.8 570.0,374.8'/>
+<circle cx='80.0' cy='374.8' r='4' fill='#f47230' stroke='#ffffff' stroke-width='2'><title>chỉ dòng có neuron, dung lượng SRAM mỗi core = 11.5KB: 18,993,216 bit</title></circle>
+<circle cx='174.3' cy='374.8' r='4' fill='#f47230' stroke='#ffffff' stroke-width='2'><title>chỉ dòng có neuron, dung lượng SRAM mỗi core = 16KB: 18,993,216 bit</title></circle>
+<circle cx='372.1' cy='374.8' r='4' fill='#f47230' stroke='#ffffff' stroke-width='2'><title>chỉ dòng có neuron, dung lượng SRAM mỗi core = 32KB: 18,993,216 bit</title></circle>
+<circle cx='570.0' cy='374.8' r='4' fill='#f47230' stroke='#ffffff' stroke-width='2'><title>chỉ dòng có neuron, dung lượng SRAM mỗi core = 64KB: 18,993,216 bit</title></circle>
+<text x='580' y='103.8' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919'><tspan font-weight='600'>quét mọi dòng</tspan> 588M</text>
+<text x='580' y='378.8' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919'><tspan font-weight='600'>chỉ dòng có neuron</tspan> 19M</text>
 </svg>

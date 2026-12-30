@@ -1,0 +1,28 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='720' height='440' viewBox='0 0 720 440' role='img'>
+<title>Cấu hình gốc: tỉ lệ số bit theo nhóm</title>
+<rect width='100%' height='100%' fill='#ffffff'/>
+<text x='80' y='26' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='16' font-weight='600' fill='#191919'>Cấu hình gốc: tỉ lệ số bit theo nhóm</text>
+<text x='80' y='46' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#666666'>cấu hình gốc; model MNIST đã huấn luyện, 100 ảnh</text>
+<line x1='260.0' x2='260.0' y1='94' y2='410' stroke='#b3b3b3'/>
+<text x='260.0' y='426' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>0,0%</text>
+<line x1='355.0' x2='355.0' y1='94' y2='410' stroke='#e6e6e6'/>
+<text x='355.0' y='426' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>10,0%</text>
+<line x1='450.0' x2='450.0' y1='94' y2='410' stroke='#e6e6e6'/>
+<text x='450.0' y='426' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>20,0%</text>
+<line x1='545.0' x2='545.0' y1='94' y2='410' stroke='#e6e6e6'/>
+<text x='545.0' y='426' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>30,0%</text>
+<line x1='640.0' x2='640.0' y1='94' y2='410' stroke='#e6e6e6'/>
+<text x='640.0' y='426' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>40,0%</text>
+<text x='252' y='136.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919' text-anchor='end'>load (đọc)</text>
+<path d='M260.0,100.0 h319.5 a4,4 0 0 1 4,4 v56.0 a4,4 0 0 1 -4,4 h-319.5 z' fill='#257de0'><title>load (đọc): 34.1 %</title></path>
+<text x='589.5' y='136.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666'>34,1%</text>
+<text x='252' y='208.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919' text-anchor='end'>store (ghi)</text>
+<path d='M260.0,172.0 h319.6 a4,4 0 0 1 4,4 v56.0 a4,4 0 0 1 -4,4 h-319.6 z' fill='#257de0'><title>store (ghi): 34.1 %</title></path>
+<text x='589.6' y='208.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666'>34,1%</text>
+<text x='252' y='280.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919' text-anchor='end'>compute (tính)</text>
+<path d='M260.0,244.0 h286.3 a4,4 0 0 1 4,4 v56.0 a4,4 0 0 1 -4,4 h-286.3 z' fill='#257de0'><title>compute (tính): 30.6 %</title></path>
+<text x='556.3' y='280.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666'>30,6%</text>
+<text x='252' y='352.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919' text-anchor='end'>truyền packet</text>
+<path d='M260.0,316.0 h8.5 a4,4 0 0 1 4,4 v56.0 a4,4 0 0 1 -4,4 h-8.5 z' fill='#257de0'><title>truyền packet: 1.3 %</title></path>
+<text x='278.5' y='352.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666'>1,3%</text>
+</svg>

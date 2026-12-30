@@ -1,0 +1,6 @@
+sram_capacity_bytes,sram_rows,rows_needed,status,correct
+4096,89,250,khong nap duoc,
+8192,178,250,khong nap duoc,
+11776,256,250,ok,97
+16384,356,250,ok,97
+65536,1424,250,ok,97

@@ -171,11 +171,14 @@ loi: model_json_load that bai: out of range (ma -2)
 
 ```sh
 make
-python scripts/sweep.py      # ~8 phút; --quick để chạy ít điểm hơn
+python scripts/sweep.py        # số axon, neuron, bit, SRAM, chiến lược
+python scripts/sweep_arch.py   # compute unit và tile
+python scripts/sweep_combo.py  # cộng dồn, quét chéo + Pareto, 10.000 ảnh
 ```
 
-Ghi `results/benchmark.csv` và `results/plots/*.svg` (A, N, bits, dung lượng
-SRAM, chiến lược). Chỉ cần Python 3, không cần thư viện ngoài. Nhận xét kết
+Cả ba cần `data/mnist` (xem mục "Chạy ảnh MNIST"); trên Linux mỗi script mất từ
+vài giây đến khoảng 2 phút. Kết quả ở `results/`: `benchmark.csv`, `sram_fit.csv`
+và `plots/`; `arch/`; `combo/`. Chỉ cần Python 3, không cần thư viện ngoài. Nhận xét kết
 quả: `results/README.md`; kiểm chứng: `docs/kiem_chung.md`.
 
 ## Demo (T43)
@@ -185,7 +188,7 @@ python scripts/demo.py [--images 10] [--out results/demo]
 ```
 
 Chạy baseline (config gốc) và một thí nghiệm (`row_scan=used`,
-`writeback=potential`) trên cùng workload (10 ảnh MNIST nếu có `data/mnist`,
+`writeback=potential`) trên cùng workload (10 ảnh MNIST qua model đã huấn luyện nếu có `data/mnist`,
 nếu không thì `fixtures/rand_s1.json`). Mỗi lần chạy lưu vào
 `results/demo/<thời gian>/`: với từng lần chạy có `output.txt`, `summary.csv`,
 `per_core.csv`, `events.csv`, `predictions.csv`, `log.txt` và `config.json` đã
@@ -223,7 +226,6 @@ python scripts/gen_config1_model.py 1 build/config1_synth.json
 - **Model đã huấn luyện:** thay `--model` bằng `mnist_output/mnist_config_1.json`
   (92,19% trên 10.000 ảnh). File này có sẵn packet của 100 ảnh đầu; khi có
   `--mnist`, chương trình bỏ các packet đó và chỉ dùng ảnh được chọn.
-- Với model tổng hợp, độ chính xác chỉ ở mức đoán bừa (200 ảnh đầu: 12,5%).
 - **Lưu ý:** `gen_config1_model.py` tạo trọng số ngẫu nhiên có seed, **không
   phải model đã huấn luyện**. Model này đủ để chạy cả đường ống và đo số phép
   toán/load/store (các số đếm chỉ phụ thuộc kích thước và số spike).
@@ -334,8 +336,8 @@ config viết hôm nay vẫn đọc được ở các phiên bản sau. Muốn t
   trên RTL: không pipeline, không tính trễ NoC.
 - `skip_idle_cores = 1` có thể đổi output khi neuron tự bắn được mà không cần
   spike vào (leak ≥ 0 và ngưỡng 0, như model TEA).
-- Model MNIST trong repo là model tổng hợp (trọng số ngẫu nhiên); cần model
-  TEA đã huấn luyện để đo độ chính xác.
+- Model đã huấn luyện chỉ có cho config 1 (`mnist_output/mnist_config_1.json`),
+  cần 256 axon và 250 neuron mỗi core nên không chạy được với core nhỏ hơn.
 - Simulator gốc in cảnh báo khi spike trùng hoặc packet rơi vào word đang xử
   lý; bản này bỏ các spike đó y như bản gốc nhưng không in cảnh báo.
 
@@ -532,6 +534,7 @@ gọi hai bước của hàm này (`neuron_block_accumulate`, `neuron_block_fire
 | CLI | `src/main.c` | xong | T06 | Chung |
 | Quét tham số, đồ thị | `scripts/sweep.py`, `scripts/plot.py` | xong | T35/T36 | B |
 | Thí nghiệm E1/E2 | `scripts/sweep_arch.py` | xong | T34 | A |
+| Quét chéo, Pareto, 10.000 ảnh | `scripts/sweep_combo.py` | xong | – | A |
 | Mô hình tham chiếu Python | `scripts/ref_model.py` | xong | T09/T33 | A |
 | Kiểm chứng | `tests/test_sim.c`, `test_metrics.c`, `docs/kiem_chung.md` | xong | T32/T39 | B |
 | Demo | `scripts/demo.py` | xong | T43 | B |
@@ -551,10 +554,12 @@ fixtures/             dữ liệu cho test: two_core.json, rand_s*.json, model_m
 fixtures/golden/      output chuẩn sinh bằng simulator RANC gốc
 scripts/              gen_fixture.py, gen_config1_model.py (sinh model có seed),
                       sweep.py (quét tham số), sweep_arch.py (E1/E2),
+                      sweep_combo.py (cộng dồn, quét chéo, 10.000 ảnh),
                       ref_model.py (đối chiếu Python), plot.py (vẽ đồ thị SVG)
 results/              benchmark.csv + plots/*.svg + README.md (nhận xét),
-                      arch/ (E1/E2: CSV + SVG)
+                      arch/ (E1/E2: CSV + SVG), combo/ (quét chéo, Pareto)
 docs/                 kiem_chung.md (đối chiếu bản gốc, công thức đếm),
-                      bao_cao_phan_B.md (kết quả đo cho báo cáo)
+                      bao_cao_phan_B.md (kết quả đo cho báo cáo),
+                      plan_slide.md (plan làm slide, chia việc A và B)
 third_party/cjson/    cJSON v1.7.18
 ```

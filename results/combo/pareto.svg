@@ -1,0 +1,304 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='720' height='440' viewBox='0 0 720 440' role='img'>
+<title>265 cấu hình: chu kỳ và lưu lượng SRAM</title>
+<rect width='100%' height='100%' fill='#ffffff'/>
+<text x='80' y='26' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='16' font-weight='600' fill='#191919'>265 cấu hình: chu kỳ và lưu lượng SRAM</text>
+<text x='80' y='46' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#666666'>model đã huấn luyện, 100 ảnh; gần góc dưới bên trái là tốt</text>
+<line x1='80' x2='680' y1='339.1' y2='339.1' stroke='#e6e6e6'/>
+<text x='72' y='343.1' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='end'>20M</text>
+<line x1='80' x2='680' y1='250.8' y2='250.8' stroke='#e6e6e6'/>
+<text x='72' y='254.8' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='end'>50M</text>
+<line x1='80' x2='680' y1='183.9' y2='183.9' stroke='#e6e6e6'/>
+<text x='72' y='187.9' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='end'>100M</text>
+<line x1='80' x2='680' y1='117.1' y2='117.1' stroke='#e6e6e6'/>
+<text x='72' y='121.1' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='end'>200M</text>
+<line x1='80' x2='680' y1='384' y2='384' stroke='#b3b3b3'/>
+<text x='16' y='239.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' transform='rotate(-90 16 239.0)' text-anchor='middle'>bit đọc + ghi SRAM (trục log)</text>
+<text x='131.4' y='402' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>200k</text>
+<text x='263.2' y='402' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>500k</text>
+<text x='362.9' y='402' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>1M</text>
+<text x='462.5' y='402' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>2M</text>
+<text x='594.3' y='402' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>5M</text>
+<text x='380.0' y='428' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>chu kỳ mô phỏng (trục log)</text>
+<circle cx='84' cy='64' r='4' fill='#b3b3b3'/>
+<text x='94' y='68' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919'>mọi cấu hình</text>
+<circle cx='206' cy='64' r='4' fill='#257de0'/>
+<text x='216' y='68' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919'>đường Pareto</text>
+<circle cx='328' cy='64' r='4' fill='#f47230'/>
+<text x='338' y='68' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919'>cấu hình được chỉ rõ</text>
+<circle cx='637.2' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>goc: 6,737,100 chu kỳ, 211,402,752 bit SRAM, bộ đệm 46 byte</title></circle>
+<circle cx='653.5' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t8-p1: 7,546,572 chu kỳ, 211,402,752 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='569.4' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t8-p2: 4,204,236 chu kỳ, 211,402,752 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='496.5' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t8-p4: 2,533,068 chu kỳ, 211,402,752 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='439.0' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t8-p8: 1,697,484 chu kỳ, 211,402,752 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='645.3' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t16-p1: 7,128,780 chu kỳ, 211,402,752 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='554.3' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t16-p2: 3,786,444 chu kỳ, 211,402,752 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='470.6' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t16-p4: 2,115,276 chu kỳ, 211,402,752 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='398.3' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t16-p8: 1,279,692 chu kỳ, 211,402,752 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='341.5' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t16-p16: 861,900 chu kỳ, 211,402,752 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='641.0' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t32-p1: 6,919,884 chu kỳ, 211,402,752 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='546.2' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t32-p2: 3,577,548 chu kỳ, 211,402,752 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='455.7' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t32-p4: 1,906,380 chu kỳ, 211,402,752 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='372.7' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t32-p8: 1,070,796 chu kỳ, 211,402,752 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='301.6' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t32-p16: 653,004 chu kỳ, 211,402,752 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='246.1' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t32-p32: 444,108 chu kỳ, 211,402,752 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='638.9' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t64-p1: 6,815,436 chu kỳ, 211,402,752 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='541.9' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t64-p2: 3,473,100 chu kỳ, 211,402,752 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='447.5' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t64-p4: 1,801,932 chu kỳ, 211,402,752 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='357.9' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t64-p8: 966,348 chu kỳ, 211,402,752 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='276.5' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t64-p16: 548,556 chu kỳ, 211,402,752 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='207.6' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t64-p32: 339,660 chu kỳ, 211,402,752 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='637.7' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t128-p1: 6,763,212 chu kỳ, 211,402,752 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='539.7' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t128-p2: 3,420,876 chu kỳ, 211,402,752 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='443.3' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t128-p4: 1,749,708 chu kỳ, 211,402,752 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='350.0' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t128-p8: 914,124 chu kỳ, 211,402,752 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='262.1' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t128-p16: 496,332 chu kỳ, 211,402,752 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='183.6' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t128-p32: 287,436 chu kỳ, 211,402,752 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='637.2' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t256-p1: 6,737,100 chu kỳ, 211,402,752 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='538.6' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t256-p2: 3,394,764 chu kỳ, 211,402,752 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='441.2' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t256-p4: 1,723,596 chu kỳ, 211,402,752 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='345.8' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t256-p8: 888,012 chu kỳ, 211,402,752 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='254.4' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t256-p16: 470,220 chu kỳ, 211,402,752 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='169.9' cy='111.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-all-t256-p32: 261,324 chu kỳ, 211,402,752 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='582.5' cy='187.1' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t8-p1: 4,607,180 chu kỳ, 96,772,096 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='507.3' cy='187.1' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t8-p2: 2,730,700 chu kỳ, 96,772,096 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='446.8' cy='187.1' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t8-p4: 1,792,460 chu kỳ, 96,772,096 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='403.2' cy='187.1' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t8-p8: 1,323,340 chu kỳ, 96,772,096 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='569.1' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t16-p1: 4,195,532 chu kỳ, 108,199,936 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='483.8' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t16-p2: 2,319,052 chu kỳ, 108,199,936 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='409.3' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t16-p4: 1,380,812 chu kỳ, 108,199,936 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='349.6' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t16-p8: 911,692 chu kỳ, 108,199,936 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='306.8' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t16-p16: 677,132 chu kỳ, 108,199,936 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='561.8' cy='167.6' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t32-p1: 3,988,172 chu kỳ, 118,423,552 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='470.4' cy='167.6' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t32-p2: 2,111,692 chu kỳ, 118,423,552 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='385.9' cy='167.6' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t32-p4: 1,173,452 chu kỳ, 118,423,552 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='312.5' cy='167.6' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t32-p8: 704,332 chu kỳ, 118,423,552 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='254.2' cy='167.6' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t32-p16: 469,772 chu kỳ, 118,423,552 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='212.9' cy='167.6' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t32-p32: 352,492 chu kỳ, 118,423,552 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='558.0' cy='166.1' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t64-p1: 3,883,724 chu kỳ, 120,340,480 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='463.1' cy='166.1' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t64-p2: 2,007,244 chu kỳ, 120,340,480 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='372.5' cy='166.1' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t64-p4: 1,069,004 chu kỳ, 120,340,480 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='289.4' cy='166.1' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t64-p8: 599,884 chu kỳ, 120,340,480 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='218.1' cy='166.1' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t64-p16: 365,324 chu kỳ, 120,340,480 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='162.4' cy='166.1' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t64-p32: 248,044 chu kỳ, 120,340,480 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='556.0' cy='163.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t128-p1: 3,831,500 chu kỳ, 124,043,264 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='459.3' cy='163.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t128-p2: 1,955,020 chu kỳ, 124,043,264 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='365.3' cy='163.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t128-p4: 1,016,780 chu kỳ, 124,043,264 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='276.3' cy='163.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t128-p8: 547,660 chu kỳ, 124,043,264 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='195.9' cy='163.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t128-p16: 313,100 chu kỳ, 124,043,264 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='128.4' cy='163.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t128-p32: 195,820 chu kỳ, 124,043,264 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='555.1' cy='158.6' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t256-p1: 3,805,388 chu kỳ, 130,007,040 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='457.3' cy='158.6' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t256-p2: 1,928,908 chu kỳ, 130,007,040 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='361.5' cy='158.6' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t256-p4: 990,668 chu kỳ, 130,007,040 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='269.3' cy='158.6' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t256-p8: 521,548 chu kỳ, 130,007,040 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='183.4' cy='158.6' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t256-p16: 286,988 chu kỳ, 130,007,040 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='107.8' cy='158.6' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-full_row-active-t256-p32: 169,708 chu kỳ, 130,007,040 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='653.5' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t8-p1: 7,546,572 chu kỳ, 108,286,464 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='569.4' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t8-p2: 4,204,236 chu kỳ, 108,286,464 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='496.5' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t8-p4: 2,533,068 chu kỳ, 108,286,464 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='439.0' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t8-p8: 1,697,484 chu kỳ, 108,286,464 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='645.3' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t16-p1: 7,128,780 chu kỳ, 108,286,464 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='554.3' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t16-p2: 3,786,444 chu kỳ, 108,286,464 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='470.6' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t16-p4: 2,115,276 chu kỳ, 108,286,464 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='398.3' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t16-p8: 1,279,692 chu kỳ, 108,286,464 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='341.5' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t16-p16: 861,900 chu kỳ, 108,286,464 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='641.0' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t32-p1: 6,919,884 chu kỳ, 108,286,464 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='546.2' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t32-p2: 3,577,548 chu kỳ, 108,286,464 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='455.7' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t32-p4: 1,906,380 chu kỳ, 108,286,464 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='372.7' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t32-p8: 1,070,796 chu kỳ, 108,286,464 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='301.6' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t32-p16: 653,004 chu kỳ, 108,286,464 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='246.1' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t32-p32: 444,108 chu kỳ, 108,286,464 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='638.9' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t64-p1: 6,815,436 chu kỳ, 108,286,464 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='541.9' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t64-p2: 3,473,100 chu kỳ, 108,286,464 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='447.5' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t64-p4: 1,801,932 chu kỳ, 108,286,464 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='357.9' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t64-p8: 966,348 chu kỳ, 108,286,464 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='276.5' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t64-p16: 548,556 chu kỳ, 108,286,464 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='207.6' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t64-p32: 339,660 chu kỳ, 108,286,464 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='637.7' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t128-p1: 6,763,212 chu kỳ, 108,286,464 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='539.7' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t128-p2: 3,420,876 chu kỳ, 108,286,464 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='443.3' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t128-p4: 1,749,708 chu kỳ, 108,286,464 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='350.0' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t128-p8: 914,124 chu kỳ, 108,286,464 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='262.1' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t128-p16: 496,332 chu kỳ, 108,286,464 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='183.6' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t128-p32: 287,436 chu kỳ, 108,286,464 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='637.2' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t256-p1: 6,737,100 chu kỳ, 108,286,464 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='538.6' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t256-p2: 3,394,764 chu kỳ, 108,286,464 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='441.2' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t256-p4: 1,723,596 chu kỳ, 108,286,464 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='345.8' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t256-p8: 888,012 chu kỳ, 108,286,464 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='254.4' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t256-p16: 470,220 chu kỳ, 108,286,464 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='169.9' cy='176.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-all-t256-p32: 261,324 chu kỳ, 108,286,464 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='582.5' cy='248.9' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t8-p1: 4,607,180 chu kỳ, 50,971,136 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='507.3' cy='248.9' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t8-p2: 2,730,700 chu kỳ, 50,971,136 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='446.8' cy='248.9' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t8-p4: 1,792,460 chu kỳ, 50,971,136 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='403.2' cy='248.9' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t8-p8: 1,323,340 chu kỳ, 50,971,136 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='569.1' cy='238.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t16-p1: 4,195,532 chu kỳ, 56,685,056 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='483.8' cy='238.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t16-p2: 2,319,052 chu kỳ, 56,685,056 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='409.3' cy='238.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t16-p4: 1,380,812 chu kỳ, 56,685,056 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='349.6' cy='238.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t16-p8: 911,692 chu kỳ, 56,685,056 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='306.8' cy='238.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t16-p16: 677,132 chu kỳ, 56,685,056 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='561.8' cy='230.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t32-p1: 3,988,172 chu kỳ, 61,796,864 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='470.4' cy='230.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t32-p2: 2,111,692 chu kỳ, 61,796,864 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='385.9' cy='230.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t32-p4: 1,173,452 chu kỳ, 61,796,864 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='312.5' cy='230.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t32-p8: 704,332 chu kỳ, 61,796,864 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='254.2' cy='230.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t32-p16: 469,772 chu kỳ, 61,796,864 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='212.9' cy='230.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t32-p32: 352,492 chu kỳ, 61,796,864 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='558.0' cy='228.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t64-p1: 3,883,724 chu kỳ, 62,755,328 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='463.1' cy='228.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t64-p2: 2,007,244 chu kỳ, 62,755,328 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='372.5' cy='228.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t64-p4: 1,069,004 chu kỳ, 62,755,328 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='289.4' cy='228.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t64-p8: 599,884 chu kỳ, 62,755,328 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='218.1' cy='228.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t64-p16: 365,324 chu kỳ, 62,755,328 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='162.4' cy='228.8' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t64-p32: 248,044 chu kỳ, 62,755,328 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='556.0' cy='226.0' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t128-p1: 3,831,500 chu kỳ, 64,606,720 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='459.3' cy='226.0' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t128-p2: 1,955,020 chu kỳ, 64,606,720 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='365.3' cy='226.0' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t128-p4: 1,016,780 chu kỳ, 64,606,720 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='276.3' cy='226.0' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t128-p8: 547,660 chu kỳ, 64,606,720 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='195.9' cy='226.0' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t128-p16: 313,100 chu kỳ, 64,606,720 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='128.4' cy='226.0' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t128-p32: 195,820 chu kỳ, 64,606,720 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='555.1' cy='221.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t256-p1: 3,805,388 chu kỳ, 67,588,608 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='457.3' cy='221.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t256-p2: 1,928,908 chu kỳ, 67,588,608 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='361.5' cy='221.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t256-p4: 990,668 chu kỳ, 67,588,608 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='269.3' cy='221.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t256-p8: 521,548 chu kỳ, 67,588,608 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='183.4' cy='221.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t256-p16: 286,988 chu kỳ, 67,588,608 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='107.8' cy='221.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>all-potential-active-t256-p32: 169,708 chu kỳ, 67,588,608 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='650.1' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t8-p1: 7,369,704 chu kỳ, 37,986,432 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='566.0' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t8-p2: 4,105,704 chu kỳ, 37,986,432 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='493.9' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t8-p4: 2,486,760 chu kỳ, 37,986,432 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='437.2' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t8-p8: 1,677,288 chu kỳ, 37,986,432 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='641.9' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t16-p1: 6,961,704 chu kỳ, 37,986,432 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='550.9' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t16-p2: 3,697,704 chu kỳ, 37,986,432 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='468.1' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t16-p4: 2,078,760 chu kỳ, 37,986,432 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='397.2' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t16-p8: 1,269,288 chu kỳ, 37,986,432 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='339.7' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t16-p16: 851,496 chu kỳ, 37,986,432 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='637.6' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t32-p1: 6,757,704 chu kỳ, 37,986,432 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='542.8' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t32-p2: 3,493,704 chu kỳ, 37,986,432 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='453.2' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t32-p4: 1,874,760 chu kỳ, 37,986,432 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='372.0' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t32-p8: 1,065,288 chu kỳ, 37,986,432 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='300.4' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t32-p16: 647,496 chu kỳ, 37,986,432 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='244.3' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t32-p32: 438,600 chu kỳ, 37,986,432 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='635.4' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t64-p1: 6,655,704 chu kỳ, 37,986,432 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='538.5' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t64-p2: 3,391,704 chu kỳ, 37,986,432 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='445.2' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t64-p4: 1,772,760 chu kỳ, 37,986,432 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='357.5' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t64-p8: 963,288 chu kỳ, 37,986,432 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='275.7' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t64-p16: 545,496 chu kỳ, 37,986,432 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='206.3' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t64-p32: 336,600 chu kỳ, 37,986,432 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='634.3' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t128-p1: 6,604,704 chu kỳ, 37,986,432 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='536.3' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t128-p2: 3,340,704 chu kỳ, 37,986,432 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='441.0' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t128-p4: 1,721,760 chu kỳ, 37,986,432 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='349.7' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t128-p8: 912,288 chu kỳ, 37,986,432 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='261.6' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t128-p16: 494,496 chu kỳ, 37,986,432 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='182.7' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t128-p32: 285,600 chu kỳ, 37,986,432 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='633.8' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t256-p1: 6,579,204 chu kỳ, 37,986,432 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='535.2' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t256-p2: 3,315,204 chu kỳ, 37,986,432 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='438.9' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t256-p4: 1,696,260 chu kỳ, 37,986,432 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='345.6' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t256-p8: 886,788 chu kỳ, 37,986,432 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='254.0' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t256-p16: 468,996 chu kỳ, 37,986,432 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='169.2' cy='277.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-all-t256-p32: 260,100 chu kỳ, 37,986,432 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='578.8' cy='302.4' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t8-p1: 4,488,974 chu kỳ, 29,254,816 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='503.6' cy='302.4' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t8-p2: 2,660,287 chu kỳ, 29,254,816 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='443.6' cy='302.4' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t8-p4: 1,753,253 chu kỳ, 29,254,816 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='400.6' cy='302.4' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t8-p8: 1,299,736 chu kỳ, 29,254,816 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='565.3' cy='293.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t16-p1: 4,087,532 chu kỳ, 32,144,512 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='480.0' cy='293.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t16-p2: 2,258,845 chu kỳ, 32,144,512 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='406.2' cy='293.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t16-p4: 1,351,811 chu kỳ, 32,144,512 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='347.4' cy='293.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t16-p8: 898,294 chu kỳ, 32,144,512 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='304.0' cy='293.3' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t16-p16: 664,226 chu kỳ, 32,144,512 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='558.0' cy='286.0' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t32-p1: 3,885,404 chu kỳ, 34,700,416 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='466.6' cy='286.0' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t32-p2: 2,056,717 chu kỳ, 34,700,416 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='382.9' cy='286.0' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t32-p4: 1,149,683 chu kỳ, 34,700,416 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='310.8' cy='286.0' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t32-p8: 696,166 chu kỳ, 34,700,416 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='251.9' cy='286.0' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t32-p16: 462,098 chu kỳ, 34,700,416 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='209.9' cy='286.0' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t32-p32: 345,064 chu kỳ, 34,700,416 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='554.2' cy='284.6' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t64-p1: 3,784,148 chu kỳ, 35,179,648 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='459.3' cy='284.6' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t64-p2: 1,955,461 chu kỳ, 35,179,648 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='369.7' cy='284.6' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t64-p4: 1,048,427 chu kỳ, 35,179,648 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='288.2' cy='284.6' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t64-p8: 594,910 chu kỳ, 35,179,648 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='216.3' cy='284.6' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t64-p16: 360,874 chu kỳ, 35,179,648 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='160.0' cy='284.6' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t64-p32: 243,914 chu kỳ, 35,179,648 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='552.3' cy='282.1' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t128-p1: 3,733,520 chu kỳ, 36,105,344 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='455.5' cy='282.1' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t128-p2: 1,904,833 chu kỳ, 36,105,344 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='362.6' cy='282.1' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t128-p4: 997,799 chu kỳ, 36,105,344 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='275.4' cy='282.1' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t128-p8: 544,294 chu kỳ, 36,105,344 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='194.6' cy='282.1' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t128-p16: 310,374 chu kỳ, 36,105,344 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='126.6' cy='282.1' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t128-p32: 193,414 chu kỳ, 36,105,344 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='551.3' cy='278.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t256-p1: 3,708,206 chu kỳ, 37,596,288 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='453.6' cy='278.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t256-p2: 1,879,519 chu kỳ, 37,596,288 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='358.9' cy='278.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t256-p4: 972,485 chu kỳ, 37,596,288 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='268.6' cy='278.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t256-p8: 519,044 chu kỳ, 37,596,288 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='182.4' cy='278.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t256-p16: 285,124 chu kỳ, 37,596,288 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='106.5' cy='278.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-full_row-active-t256-p32: 168,164 chu kỳ, 37,596,288 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='650.1' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t8-p1: 7,369,704 chu kỳ, 19,457,724 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='566.0' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t8-p2: 4,105,704 chu kỳ, 19,457,724 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='493.9' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t8-p4: 2,486,760 chu kỳ, 19,457,724 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='437.2' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t8-p8: 1,677,288 chu kỳ, 19,457,724 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='641.9' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t16-p1: 6,961,704 chu kỳ, 19,457,724 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='550.9' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t16-p2: 3,697,704 chu kỳ, 19,457,724 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='468.1' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t16-p4: 2,078,760 chu kỳ, 19,457,724 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='397.2' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t16-p8: 1,269,288 chu kỳ, 19,457,724 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='339.7' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t16-p16: 851,496 chu kỳ, 19,457,724 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='637.6' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t32-p1: 6,757,704 chu kỳ, 19,457,724 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='542.8' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t32-p2: 3,493,704 chu kỳ, 19,457,724 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='453.2' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t32-p4: 1,874,760 chu kỳ, 19,457,724 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='372.0' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t32-p8: 1,065,288 chu kỳ, 19,457,724 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='300.4' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t32-p16: 647,496 chu kỳ, 19,457,724 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='244.3' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t32-p32: 438,600 chu kỳ, 19,457,724 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='635.4' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t64-p1: 6,655,704 chu kỳ, 19,457,724 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='538.5' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t64-p2: 3,391,704 chu kỳ, 19,457,724 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='445.2' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t64-p4: 1,772,760 chu kỳ, 19,457,724 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='357.5' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t64-p8: 963,288 chu kỳ, 19,457,724 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='275.7' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t64-p16: 545,496 chu kỳ, 19,457,724 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='206.3' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t64-p32: 336,600 chu kỳ, 19,457,724 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='634.3' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t128-p1: 6,604,704 chu kỳ, 19,457,724 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='536.3' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t128-p2: 3,340,704 chu kỳ, 19,457,724 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='441.0' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t128-p4: 1,721,760 chu kỳ, 19,457,724 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='349.7' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t128-p8: 912,288 chu kỳ, 19,457,724 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='261.6' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t128-p16: 494,496 chu kỳ, 19,457,724 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='182.7' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t128-p32: 285,600 chu kỳ, 19,457,724 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='633.8' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t256-p1: 6,579,204 chu kỳ, 19,457,724 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='535.2' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t256-p2: 3,315,204 chu kỳ, 19,457,724 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='438.9' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t256-p4: 1,696,260 chu kỳ, 19,457,724 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='345.6' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t256-p8: 886,788 chu kỳ, 19,457,724 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='254.0' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t256-p16: 468,996 chu kỳ, 19,457,724 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='169.2' cy='341.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-all-t256-p32: 260,100 chu kỳ, 19,457,724 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='578.8' cy='366.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t8-p1: 4,488,974 chu kỳ, 15,091,916 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='503.6' cy='366.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t8-p2: 2,660,287 chu kỳ, 15,091,916 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='443.6' cy='366.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t8-p4: 1,753,253 chu kỳ, 15,091,916 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='400.6' cy='366.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t8-p8: 1,299,736 chu kỳ, 15,091,916 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='565.3' cy='357.4' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t16-p1: 4,087,532 chu kỳ, 16,536,764 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='480.0' cy='357.4' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t16-p2: 2,258,845 chu kỳ, 16,536,764 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='406.2' cy='357.4' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t16-p4: 1,351,811 chu kỳ, 16,536,764 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='347.4' cy='357.4' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t16-p8: 898,294 chu kỳ, 16,536,764 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='304.0' cy='357.4' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t16-p16: 664,226 chu kỳ, 16,536,764 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='558.0' cy='350.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t32-p1: 3,885,404 chu kỳ, 17,814,716 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='466.6' cy='350.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t32-p2: 2,056,717 chu kỳ, 17,814,716 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='382.9' cy='350.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t32-p4: 1,149,683 chu kỳ, 17,814,716 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='310.8' cy='350.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t32-p8: 696,166 chu kỳ, 17,814,716 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='251.9' cy='350.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t32-p16: 462,098 chu kỳ, 17,814,716 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='209.9' cy='350.2' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t32-p32: 345,064 chu kỳ, 17,814,716 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='554.2' cy='349.0' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t64-p1: 3,784,148 chu kỳ, 18,054,332 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='459.3' cy='349.0' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t64-p2: 1,955,461 chu kỳ, 18,054,332 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='369.7' cy='349.0' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t64-p4: 1,048,427 chu kỳ, 18,054,332 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='288.2' cy='349.0' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t64-p8: 594,910 chu kỳ, 18,054,332 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='216.3' cy='349.0' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t64-p16: 360,874 chu kỳ, 18,054,332 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='160.0' cy='349.0' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t64-p32: 243,914 chu kỳ, 18,054,332 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='552.3' cy='346.5' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t128-p1: 3,733,520 chu kỳ, 18,517,180 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='455.5' cy='346.5' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t128-p2: 1,904,833 chu kỳ, 18,517,180 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='362.6' cy='346.5' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t128-p4: 997,799 chu kỳ, 18,517,180 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='275.4' cy='346.5' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t128-p8: 544,294 chu kỳ, 18,517,180 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='194.6' cy='346.5' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t128-p16: 310,374 chu kỳ, 18,517,180 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='126.6' cy='346.5' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t128-p32: 193,414 chu kỳ, 18,517,180 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='551.3' cy='342.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t256-p1: 3,708,206 chu kỳ, 19,262,652 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='453.6' cy='342.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t256-p2: 1,879,519 chu kỳ, 19,262,652 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='358.9' cy='342.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t256-p4: 972,485 chu kỳ, 19,262,652 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='268.6' cy='342.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t256-p8: 519,044 chu kỳ, 19,262,652 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='182.4' cy='342.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t256-p16: 285,124 chu kỳ, 19,262,652 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='106.5' cy='342.7' r='4' fill='#b3b3b3' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t256-p32: 168,164 chu kỳ, 19,262,652 bit SRAM, bộ đệm 11776 byte</title></circle>
+<polyline fill='none' stroke='#257de0' stroke-width='2' points='106.5,342.7 126.6,346.5 160.0,349.0 209.9,350.2 304.0,357.4 400.6,366.2'/>
+<circle cx='106.5' cy='342.7' r='5' fill='#257de0' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t256-p32: 168,164 chu kỳ, 19,262,652 bit SRAM, bộ đệm 11776 byte</title></circle>
+<circle cx='126.6' cy='346.5' r='5' fill='#257de0' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t128-p32: 193,414 chu kỳ, 18,517,180 bit SRAM, bộ đệm 3840 byte</title></circle>
+<circle cx='160.0' cy='349.0' r='5' fill='#257de0' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t64-p32: 243,914 chu kỳ, 18,054,332 bit SRAM, bộ đệm 1408 byte</title></circle>
+<circle cx='209.9' cy='350.2' r='5' fill='#257de0' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t32-p32: 345,064 chu kỳ, 17,814,716 bit SRAM, bộ đệm 576 byte</title></circle>
+<circle cx='304.0' cy='357.4' r='5' fill='#257de0' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t16-p16: 664,226 chu kỳ, 16,536,764 bit SRAM, bộ đệm 256 byte</title></circle>
+<circle cx='400.6' cy='366.2' r='5' fill='#257de0' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t8-p8: 1,299,736 chu kỳ, 15,091,916 bit SRAM, bộ đệm 120 byte</title></circle>
+<circle cx='637.2' cy='111.8' r='7' fill='#f47230' stroke='#ffffff' stroke-width='1.5'><title>goc: 6,737,100 chu kỳ, 211,402,752 bit SRAM, bộ đệm 46 byte</title></circle>
+<text x='627.2' y='97.8' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' font-weight='600' fill='#191919' stroke='#ffffff' stroke-width='4' paint-order='stroke' text-anchor='end'>cấu hình gốc</text>
+<circle cx='310.8' cy='350.2' r='7' fill='#f47230' stroke='#ffffff' stroke-width='1.5'><title>used-potential-active-t32-p8: 696,166 chu kỳ, 17,814,716 bit SRAM, bộ đệm 576 byte</title></circle>
+<text x='310.8' y='336.2' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' font-weight='600' fill='#191919' stroke='#ffffff' stroke-width='4' paint-order='stroke' text-anchor='start'>chọn: tile 32 × 32, 8 compute unit</text>
+</svg>
