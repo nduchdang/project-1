@@ -35,7 +35,7 @@ TMP = os.path.join(ROOT, "build", "sweep_arch")
 CU = [1, 2, 4, 8, 16, 32]              # E1: so compute unit
 E1_TILE = (32, 32)                     # E1: tile co dinh
 TILES = [8, 16, 32, 64, 128, 256]      # E2: tile n x n
-E2_CU = 4                              # E2: so compute unit co dinh
+E2_CU = 1                              # E2: so compute unit co dinh
 COMMON = {"row_scan": "used"}          # chi quet dong co neuron
 
 
@@ -133,32 +133,32 @@ def main():
 
     al, ac = e2[:len(TILES)], e2[len(TILES):]
     ticks = int(base[0]["ticks"])
-    note = "model MNIST da huan luyen, %d anh, row_scan = used" % images
+    note = "model MNIST đã huấn luyện, %d ảnh, chỉ quét dòng có neuron" % images
     c1 = col(e1, "sim_cycles")
     line_chart(os.path.join(OUT, "cu_speedup.svg"),
-               "Toc do theo so compute unit (E1)",
-               "tile %d x %d; %s; mo hinh chu ky" % (E1_TILE + (note,)),
-               "so compute unit moi core (P)", "nhanh hon P = %d (lan)" % CU[0], CU,
-               [("ly tuong", [p / CU[0] for p in CU]),
-                ("mo phong", [round(c1[0] / c, 1) for c in c1])], unit="lan")
+               "Tốc độ theo số compute unit (E1)",
+               "tile %d × %d; %s" % (E1_TILE + (note,)),
+               "số compute unit mỗi core (P)", "nhanh hơn P = %d (lần)" % CU[0], CU,
+               [("lý tưởng", [p / CU[0] for p in CU]),
+                ("mô phỏng", [round(c1[0] / c, 1) for c in c1])], unit="lần")
     line_chart(os.path.join(OUT, "tile_calls.svg"),
-               "So lan goi load / compute / store theo tile (E2)",
-               "axon_scan = all; %s; truc y log" % note,
-               "canh tile n (n neuron x n axon)", "so lan goi", TILES,
+               "Số lần gọi load / compute / store theo tile (E2)",
+               "tính mọi tile; %s; trục y log" % note,
+               "cạnh tile n (n neuron × n axon)", "số lần gọi", TILES,
                [("load = compute", col(al, "load_calls")),
-                ("store", col(al, "store_calls"))], unit="lan goi", logy=True)
+                ("store", col(al, "store_calls"))], unit="lần gọi", logy=True)
     line_chart(os.path.join(OUT, "tile_bits.svg"),
-               "Bit doc SRAM theo tile (E2)", note,
-               "canh tile n (n neuron x n axon)", "bit SRAM_READ", TILES,
-               [("scan=all", col(al, "SRAM_READ_bits")),
-                ("scan=active", col(ac, "SRAM_READ_bits"))])
+               "Bit đọc SRAM theo tile (E2)", note,
+               "cạnh tile n (n neuron × n axon)", "bit đọc SRAM", TILES,
+               [("mọi tile", col(al, "SRAM_READ_bits")),
+                ("bỏ tile trống", col(ac, "SRAM_READ_bits"))])
     line_chart(os.path.join(OUT, "tile_cycles.svg"),
-               "Chu ky mo phong moi tick theo tile (E2)",
+               "Chu kỳ mô phỏng mỗi tick theo tile (E2)",
                "%d compute unit; %s" % (E2_CU, note),
-               "canh tile n (n neuron x n axon)", "chu ky / tick", TILES,
-               [("scan=all", col(al, "sim_cycles", 1.0 / ticks)),
-                ("scan=active", col(ac, "sim_cycles", 1.0 / ticks))],
-               unit="chu ky")
+               "cạnh tile n (n neuron × n axon)", "chu kỳ / tick", TILES,
+               [("mọi tile", col(al, "sim_cycles", 1.0 / ticks)),
+                ("bỏ tile trống", col(ac, "sim_cycles", 1.0 / ticks))],
+               unit="chu kỳ")
     print("\nghi %s" % os.path.relpath(OUT, ROOT))
     if any(r["output_same"] != "yes" for r in rows):
         sys.exit("LOI: co cau hinh lam doi output")

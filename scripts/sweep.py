@@ -6,18 +6,23 @@ Cach dung (tu thu muc goc repo, sau khi `make`):
     python scripts/sweep.py --quick    # it diem hon, de thu nhanh
 
 Cac nhom thi nghiem (cot 'label' = <nhom>:<gia tri>):
-  axons    : num_axons A = 64..1024, N = 256           (workload rand_s1)
-  neurons  : num_neurons N = 64..1024, A = 256          (workload rand_s1)
-  bits     : do rong truong so bits = 9..16             (workload rand_s1)
-  sram     : dung luong SRAM 4/8/16/64 KB, N = so dong vua SRAM,
-             row_scan = all va used                     (workload rand_s1)
-  strategy : row_scan x writeback x skip_idle_cores
-             (workload MNIST config 1 neu co data/mnist, nguoc lai rand_s2)
-Moi lan chay SRAM duoc dat vua du N dong (tru nhom sram).
+  axons    : num_axons A = 64..1024, N = 256            (rand_s1, 20 tick)
+  neurons  : num_neurons N = 64..1024, A = 256          (rand_s1, 20 tick)
+  baseline : cau hinh goc                               (MNIST)
+  bits     : do rong truong so bits = 9..16             (MNIST)
+  sram     : N = so dong vua SRAM, row_scan = all va used (MNIST)
+  strategy : row_scan x writeback x skip_idle_cores     (MNIST)
+MNIST = model da huan luyen (mnist_output/mnist_config_1.json), 100 anh dau;
+can data/mnist (xem README). Hai nhom dau dung model ngau nhien vi model da
+huan luyen can du 256 axon va 250 neuron, khong chay duoc voi 64 hay 128.
+Ghi them results/sram_fit.csv: giu N = 256, chi doi dung luong SRAM, xem model
+co nap duoc khong.
 Chi dung thu vien chuan cua Python.
 """
+import csv
 import hashlib
 import os
+import re
 import subprocess
 import sys
 
@@ -25,6 +30,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIM = os.path.join(ROOT, "build", "ranc_sim.exe" if os.name == "nt" else "ranc_sim")
 RESULTS = os.path.join(ROOT, "results")
 BENCH = os.path.join(RESULTS, "benchmark.csv")
+SRAM_FIT = os.path.join(RESULTS, "sram_fit.csv")
+MODEL = os.path.join("mnist_output", "mnist_config_1.json")
 MNIST = os.path.join(ROOT, "data", "mnist", "t10k-images-idx3-ubyte")
 
 
@@ -59,15 +66,42 @@ def run(label, sets, model, ticks=None, extra=()):
     return digest
 
 
+def sram_fit(caps, mnist):
+    """Giu N = 256, chi doi dung luong SRAM: nap duoc model khong?"""
+    rows = []
+    for cap in caps:
+        cmd = [SIM, "--model", MODEL, "--no-events", "--out",
+               os.path.join(ROOT, "build", "sweep", "fit_%d" % cap),
+               "--set", "sram_capacity_bytes=%d" % cap] + mnist
+        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+        m = re.search(r"dung (\d+) ->", r.stdout)
+        if r.returncode == 0 and m:
+            status, correct = "ok", m.group(1)
+        elif "capacity exceeded" in r.stderr:
+            status, correct = "khong nap duoc", ""
+        else:
+            sys.exit("LOI sram_fit %d:\n%s" % (cap, r.stderr))
+        rows.append([cap, cap * 8 // row_bits(256), 250, status, correct])
+        print("  %6d byte: %4d dong, %s %s" % (cap, rows[-1][1], status, correct))
+    with open(SRAM_FIT, "w", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["sram_capacity_bytes", "sram_rows", "rows_needed", "status",
+                    "correct"])
+        w.writerows(rows)
+
+
 def main():
     quick = "--quick" in sys.argv
     if not os.path.exists(SIM):
         sys.exit("chua build: chay `make` truoc")
+    if not os.path.exists(MNIST):
+        sys.exit("thieu %s (xem README, muc MNIST)" % os.path.relpath(MNIST, ROOT))
     os.makedirs(RESULTS, exist_ok=True)
     if os.path.exists(BENCH):
         os.remove(BENCH)
     rand = os.path.join("fixtures", "rand_s1.json")
     T = 20
+    mnist = ["--mnist", MNIST, "--images", "100"]
 
     print("[axons]")
     for A in ([64, 256, 1024] if quick else [64, 128, 256, 512, 1024]):
@@ -79,32 +113,27 @@ def main():
         run("neurons:%d" % N, {"num_neurons": N,
                                "sram_capacity_bytes": sram_for(N, 256)}, rand, T)
 
+    print("[baseline]")
+    run("baseline:ranc", {}, MODEL, None, mnist)
+
     print("[bits]")
     for b in ([9, 16] if quick else [9, 10, 12, 14, 16]):
         run("bits:%d" % b, {"bits": b, "sram_capacity_bytes": sram_for(256, 256, b)},
-            rand, T)
+            MODEL, None, mnist)
 
-    print("[sram]")
-    for kb in ([4, 64] if quick else [4, 8, 16, 64]):
-        cap = kb * 1024
+    print("[sram] giu N = 256, chi doi dung luong")
+    sram_fit([4096, 8192, 11776, 16384, 65536], mnist)
+
+    print("[sram] N = so dong vua SRAM")
+    for kb in ([11.5, 64] if quick else [11.5, 16, 32, 64]):
+        cap = int(kb * 1024)
         rows = cap * 8 // row_bits(256)
         for scan in ("all", "used"):
-            run("sram:%dKB-%s" % (kb, scan),
+            run("sram:%gKB-%s" % (kb, scan),
                 {"sram_capacity_bytes": cap, "num_neurons": rows,
-                 "row_scan": scan}, rand, T)
+                 "row_scan": scan}, MODEL, None, mnist)
 
     print("[strategy]")
-    if os.path.exists(MNIST):
-        model = os.path.join("build", "config1_synth.json")
-        subprocess.run([sys.executable, os.path.join("scripts", "gen_config1_model.py"),
-                        "1", model], cwd=ROOT, check=True)
-        n_img = 3 if quick else 10
-        extra = ["--mnist", MNIST, "--images", str(n_img)]
-        ticks = None
-        print("  workload: MNIST config 1 tong hop, %d anh" % n_img)
-    else:
-        model, extra, ticks = os.path.join("fixtures", "rand_s2.json"), [], 30
-        print("  workload: rand_s2 (khong co data/mnist)")
     digests = {}
     for scan in ("all", "used"):
         for wb in ("full_row", "potential"):
@@ -112,7 +141,7 @@ def main():
                 label = "strategy:%s-%s-skip%d" % (scan, wb, skip)
                 digests[label] = run(label, {"row_scan": scan, "writeback": wb,
                                              "skip_idle_cores": skip},
-                                     model, ticks, extra)
+                                     MODEL, None, mnist)
     keep = set(d for k, d in digests.items() if d and k.endswith("skip0"))
     print("  row_scan/writeback giu nguyen output: %s"
           % ("CO" if len(keep) == 1 else "KHONG"))
