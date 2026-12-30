@@ -1,0 +1,44 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='720' height='440' viewBox='0 0 720 440' role='img'>
+<title>Toc do theo so compute unit (E1)</title>
+<rect width='100%' height='100%' fill='#ffffff'/>
+<text x='80' y='26' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='16' font-weight='600' fill='#191919'>Toc do theo so compute unit (E1)</text>
+<text x='80' y='46' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#666666'>tile 32 x 32; model MNIST da huan luyen, 100 anh, row_scan = used; mo hinh chu ky</text>
+<line x1='80' x2='570' y1='384.0' y2='384.0' stroke='#b3b3b3' stroke-width='1'/>
+<text x='72' y='388.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='end'>0</text>
+<line x1='80' x2='570' y1='311.5' y2='311.5' stroke='#e6e6e6' stroke-width='1'/>
+<text x='72' y='315.5' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='end'>10</text>
+<line x1='80' x2='570' y1='239.0' y2='239.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='72' y='243.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='end'>20</text>
+<line x1='80' x2='570' y1='166.5' y2='166.5' stroke='#e6e6e6' stroke-width='1'/>
+<text x='72' y='170.5' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='end'>30</text>
+<line x1='80' x2='570' y1='94.0' y2='94.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='72' y='98.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='end'>40</text>
+<text x='16' y='239.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' transform='rotate(-90 16 239.0)' text-anchor='middle'>nhanh hon P = 1 (lan)</text>
+<text x='80.0' y='402' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>1</text>
+<text x='178.0' y='402' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>2</text>
+<text x='276.0' y='402' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>4</text>
+<text x='374.0' y='402' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>8</text>
+<text x='472.0' y='402' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>16</text>
+<text x='570.0' y='402' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>32</text>
+<text x='325.0' y='428' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>so compute unit moi core (P)</text>
+<rect x='80' y='63' width='14' height='3' rx='1.5' fill='#257de0'/>
+<text x='99' y='68' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919'>ly tuong</text>
+<rect x='179' y='63' width='14' height='3' rx='1.5' fill='#f47230'/>
+<text x='198' y='68' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919'>mo phong</text>
+<polyline fill='none' stroke='#257de0' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' points='80.0,376.8 178.0,369.5 276.0,355.0 374.0,326.0 472.0,268.0 570.0,152.0'/>
+<circle cx='80.0' cy='376.8' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>ly tuong, so compute unit moi core (P) = 1: 1.0 lan</title></circle>
+<circle cx='178.0' cy='369.5' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>ly tuong, so compute unit moi core (P) = 2: 2.0 lan</title></circle>
+<circle cx='276.0' cy='355.0' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>ly tuong, so compute unit moi core (P) = 4: 4.0 lan</title></circle>
+<circle cx='374.0' cy='326.0' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>ly tuong, so compute unit moi core (P) = 8: 8.0 lan</title></circle>
+<circle cx='472.0' cy='268.0' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>ly tuong, so compute unit moi core (P) = 16: 16.0 lan</title></circle>
+<circle cx='570.0' cy='152.0' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>ly tuong, so compute unit moi core (P) = 32: 32.0 lan</title></circle>
+<polyline fill='none' stroke='#f47230' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' points='80.0,376.8 178.0,370.2 276.0,357.9 374.0,338.3 472.0,308.6 570.0,272.4'/>
+<circle cx='80.0' cy='376.8' r='4' fill='#f47230' stroke='#ffffff' stroke-width='2'><title>mo phong, so compute unit moi core (P) = 1: 1.0 lan</title></circle>
+<circle cx='178.0' cy='370.2' r='4' fill='#f47230' stroke='#ffffff' stroke-width='2'><title>mo phong, so compute unit moi core (P) = 2: 1.9 lan</title></circle>
+<circle cx='276.0' cy='357.9' r='4' fill='#f47230' stroke='#ffffff' stroke-width='2'><title>mo phong, so compute unit moi core (P) = 4: 3.6 lan</title></circle>
+<circle cx='374.0' cy='338.3' r='4' fill='#f47230' stroke='#ffffff' stroke-width='2'><title>mo phong, so compute unit moi core (P) = 8: 6.3 lan</title></circle>
+<circle cx='472.0' cy='308.6' r='4' fill='#f47230' stroke='#ffffff' stroke-width='2'><title>mo phong, so compute unit moi core (P) = 16: 10.4 lan</title></circle>
+<circle cx='570.0' cy='272.4' r='4' fill='#f47230' stroke='#ffffff' stroke-width='2'><title>mo phong, so compute unit moi core (P) = 32: 15.4 lan</title></circle>
+<text x='580' y='156.0' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919'><tspan font-weight='600'>ly tuong</tspan> 32</text>
+<text x='580' y='276.4' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' fill='#191919'><tspan font-weight='600'>mo phong</tspan> 15.4</text>
+</svg>

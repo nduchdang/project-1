@@ -212,12 +212,149 @@ static void test_bad_args(void)
     prof_free(&prof);
 }
 
+/* axon_scan = active, cung vi du 4 axon x 2 neuron o tren.
+ * Spike 0b1011 -> 3 axon co spike -> moi neuron AND 3 cap thay vi 4.
+ *   OP_AND: count 2 (2 neuron), bits 3 + 3 = 6.
+ *   OP_ADD: khong doi (count 6, bits 54). Ket qua tinh khong doi. */
+static void test_active_counts(void)
+{
+    ranc_config cfg;
+    profiler_t prof;
+    csram_row_t n0, n1;
+    uint64_t spikes[1];
+    bool fired0 = false, fired1 = true;
+
+    small_cfg(&cfg);
+    CHECK_EQ(ranc_config_set(&cfg, "axon_scan", "active"), RANC_OK);
+    CHECK_EQ(prof_init(&prof, 1), RANC_OK);
+    spikes_1011(spikes);
+
+    csram_row_default(&n0);
+    bitvec_set(n0.conn, 0, 1);
+    bitvec_set(n0.conn, 1, 1);
+    bitvec_set(n0.conn, 3, 1);
+    n0.leak = -1;
+    n0.th_pos = 3;
+    n0.th_neg = -5;
+    set_weights(&n0);
+
+    csram_row_default(&n1);
+    bitvec_set(n1.conn, 1, 1);
+    bitvec_set(n1.conn, 2, 1);
+    n1.v = 2;
+    n1.th_pos = 5;
+    n1.th_neg = -5;
+    n1.reset_mode = 1;
+    set_weights(&n1);
+
+    CHECK_EQ(neuron_block_run(&cfg, &n0, spikes, AXON_TYPE, &prof, 0, &fired0),
+             RANC_OK);
+    CHECK_EQ(neuron_block_run(&cfg, &n1, spikes, AXON_TYPE, &prof, 0, &fired1),
+             RANC_OK);
+    CHECK(fired0 == true);
+    CHECK_EQ(n0.v, 0);
+    CHECK(fired1 == false);
+    CHECK_EQ(n1.v, 1);
+
+    CHECK_EQ(prof_count(&prof, 0, PROF_OP_AND), 2);
+    CHECK_EQ(prof_bits(&prof, 0, PROF_OP_AND), 6);
+    CHECK_EQ(prof_count(&prof, 0, PROF_OP_ADD), 6);
+    CHECK_EQ(prof_bits(&prof, 0, PROF_OP_ADD), 54);
+    prof_free(&prof);
+}
+
+/* So sanh all va active tren nhieu dong ngau nhien (A = 256, W = 4,
+ * bits = 9): v, fired va OP_ADD phai giong het; chi bits cua OP_AND khac. */
+static uint32_t rng_state = 12345u;
+static uint32_t rng(void)
+{
+    rng_state = rng_state * 1103515245u + 12345u;
+    return rng_state >> 8;
+}
+
+static void random_row(csram_row_t *r, uint32_t A)
+{
+    uint32_t i;
+    csram_row_default(r);
+    for (i = 0; i < A; i++) {
+        if (rng() % 4 == 0) {
+            bitvec_set(r->conn, i, 1);
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        r->weights[i] = (int32_t)(rng() % 3) - 1;   /* -1..1 */
+    }
+    r->v = (int32_t)(rng() % 21) - 10;
+    r->leak = (int32_t)(rng() % 3) - 1;
+    r->th_pos = (int32_t)(rng() % 11);
+    r->th_neg = -(int32_t)(rng() % 11);
+    r->v_reset = (int32_t)(rng() % 5);
+    r->reset_mode = rng() % 2;
+}
+
+static void test_active_same_output(void)
+{
+    ranc_config all, act;
+    profiler_t pa, pb;
+    uint8_t types[256];
+    uint64_t spikes[BITVEC_WORDS(256)];
+    uint64_t total_spk = 0;
+    uint32_t n, i;
+
+    ranc_config_default(&all);
+    ranc_config_default(&act);
+    CHECK_EQ(ranc_config_set(&act, "axon_scan", "active"), RANC_OK);
+    CHECK_EQ(prof_init(&pa, 1), RANC_OK);
+    CHECK_EQ(prof_init(&pb, 1), RANC_OK);
+    for (i = 0; i < 256; i++) {
+        types[i] = (uint8_t)(i % 4);
+    }
+
+    for (n = 0; n < 500; n++) {
+        csram_row_t ra, rb;
+        bool fa = false, fb = true;
+        uint32_t spk = 0;
+        int rc_a, rc_b;
+
+        for (i = 0; i < BITVEC_WORDS(256); i++) {
+            spikes[i] = 0;
+        }
+        for (i = 0; i < 256; i++) {
+            if (rng() % 3 == 0) {
+                bitvec_set(spikes, i, 1);
+                spk++;
+            }
+        }
+        random_row(&ra, 256);
+        rb = ra;
+
+        rc_a = neuron_block_run(&all, &ra, spikes, types, &pa, 0, &fa);
+        rc_b = neuron_block_run(&act, &rb, spikes, types, &pb, 0, &fb);
+        CHECK_EQ(rc_a, rc_b);
+        if (rc_a == RANC_OK) {
+            CHECK_EQ(ra.v, rb.v);
+            CHECK(fa == fb);
+            total_spk += spk;
+        }
+    }
+    CHECK_EQ(prof_count(&pa, 0, PROF_OP_AND), prof_count(&pb, 0, PROF_OP_AND));
+    CHECK_EQ(prof_bits(&pa, 0, PROF_OP_AND),
+             prof_count(&pa, 0, PROF_OP_AND) * 256u);
+    CHECK_EQ(prof_bits(&pb, 0, PROF_OP_AND), total_spk);
+    CHECK_EQ(prof_count(&pa, 0, PROF_OP_ADD), prof_count(&pb, 0, PROF_OP_ADD));
+    CHECK_EQ(prof_bits(&pa, 0, PROF_OP_ADD), prof_bits(&pb, 0, PROF_OP_ADD));
+    prof_free(&pa);
+    prof_free(&pb);
+}
+
 int main(void)
 {
     printf("test_neuron_block\n");
     RUN(test_4axon_2neuron);
     RUN(test_prof_null);
     RUN(test_bad_args);
+    RUN(test_active_counts);
+    RUN(test_active_same_output);
     if (!implemented)
         printf("  (mot so test bi SKIP vi neuron_block_run chua cai dat)\n");
     return TEST_RESULT();

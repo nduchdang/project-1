@@ -12,3 +12,6 @@ data/mnist/
 *-labels-idx1-ubyte
 # Ket qua demo (moi lan chay mot thu muc, co events.csv lon)
 results/demo/
+
+# Python
+__pycache__/

@@ -168,6 +168,14 @@ static void print_totals(const profiler_t *prof, const char *out_dir)
                bench_group_count(prof, (bench_group)ev), bits,
                bits_to_bytes(bits));
     }
+    for (ev = 0; ev < PROF_NUM_CALLS; ev++) {
+        printf("  %-7s call  count = %-12" PRIu64 " chu ky = %" PRIu64 "\n",
+               prof_call_name((prof_call_kind)ev),
+               prof_total_calls(prof, (prof_call_kind)ev),
+               prof_total_cycles(prof, (prof_call_kind)ev));
+    }
+    printf("  chu ky mo phong (core cham nhat moi tick) = %" PRIu64 "\n",
+           prof_sim_cycles(prof));
 }
 
 int main(int argc, char **argv)
@@ -326,6 +334,10 @@ int main(int argc, char **argv)
            " skip_idle_cores=%" PRIu32 "\n",
            ranc_row_scan_name(cfg.row_scan), ranc_axon_scan_name(cfg.axon_scan),
            ranc_writeback_name(cfg.writeback), cfg.skip_idle_cores);
+    printf("  tile            : %" PRIu32 " neuron x %" PRIu32 " axon, %" PRIu32
+           " compute unit/core\n",
+           cfg.tile_neurons, ranc_config_tile_axons(&cfg),
+           cfg.num_compute_units);
     printf("  mo phong        : %" PRIu64 " tick, ket qua -> %s\n", ticks, out_dir);
     fflush(stdout);
 
@@ -367,6 +379,13 @@ int main(int argc, char **argv)
                     ranc_status_str(rc));
             ok = 0;
         }
+    }
+    if (ok && mnist_path != NULL && model_num_packets(&model) > 0) {
+        /* vd mnist_output/mnist_config_1.json co san packet cua 100 anh dau:
+         * giu lai thi anh bi bom trung, sai han khi --first khac 0. */
+        printf("mnist: bo %" PRIu64 " packet co san trong model, dung anh --mnist\n",
+               model_num_packets(&model));
+        model_clear_packets(&model);
     }
     if (ok && mnist_path != NULL) {
         ok = load_mnist(&model, &cfg, mnist_path, &meta, mnist_first,
@@ -441,8 +460,14 @@ int main(int argc, char **argv)
         if (rc == RANC_OK) {
             rc = bench_write_per_core(pc_path, &prof, cfg.num_cores_x);
         }
+        if (rc == RANC_OK) {
+            rc = sim_join_path(pc_path, sizeof(pc_path), out_dir, "calls.csv");
+        }
+        if (rc == RANC_OK) {
+            rc = bench_write_calls(pc_path, &prof, cfg.num_cores_x);
+        }
         if (rc != RANC_OK) {
-            fprintf(stderr, "loi: ghi %s/per_core.csv: %s\n", out_dir,
+            fprintf(stderr, "loi: ghi %s/per_core.csv, calls.csv: %s\n", out_dir,
                     ranc_status_str(rc));
             ok = 0;
         }

@@ -42,7 +42,7 @@ else
     printf '  %-40s LOI\n' cli_output_giong_ban_goc
     fail=1
 fi
-for f in output.txt summary.csv events.csv; do
+for f in output.txt summary.csv events.csv calls.csv; do
     if [ -s "$OUTDIR/$f" ]; then
         printf '  %-40s ok\n' "cli_co_file_$f"
     else

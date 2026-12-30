@@ -32,7 +32,9 @@
  *
  * 3. Phan cong dem
  *    - A dem qua prof (core = core_id):
- *        OP_AND: 1 phep, rong A bit         -> prof_ops(prof, core_id, PROF_OP_AND, 1, A)
+ *        OP_AND: axon_scan = all:    1 phep, rong A bit.
+ *                axon_scan = active: 1 phep, rong = so axon co spike;
+ *                                    khong axon nao co spike thi khong dem.
  *        OP_ADD: (so axon tich cuc + 1 leak) phep, moi phep rong cfg->bits bit.
  *      So nguong va reset khong dem.
  *    - B dem SRAM_READ/WRITE, SCHED_*, PKT_* (cac ham core_sram_*, sched_*,
@@ -54,14 +56,27 @@
  *                 sched_read_current; B doc 1 lan moi tick, dung cho moi neuron.
  *    axon_type:   [A] loai cua tung axon, 0..W-1 (ranc_core.axon_type).
  *
- * Cach B goi (core_controller_tick), voi moi dong can quet:
- *    core_sram_read -> csram_row_decode -> neuron_block_run
- *    -> csram_row_encode -> core_sram_write.
- * Ghi chu: truong hop cfg->axon_scan = "active" se do A chot o T13.
- * Hien tai la stub trong src/stubs.c (tra RANC_ERR_NOT_IMPLEMENTED); o T13 A
- * viet src/neuron_block.c va xoa stub. */
+ * axon_scan chi doi so dem, khong doi row->v va *fired.
+ *
+ * Core controller tinh theo tile (tile_engine.h) nen goi truc tiep hai buoc
+ * neuron_block_accumulate + neuron_block_fire ben duoi. neuron_block_run ghep
+ * dung hai buoc do cho ca A axon: mot neuron = mot tile 1 x A. */
 int neuron_block_run(const ranc_config *cfg, csram_row_t *row,
                      const uint64_t *axon_spikes, const uint8_t *axon_type,
                      profiler_t *prof, uint32_t core_id, bool *fired);
+
+/* Buoc 1 (cong weight): voi axon i trong [from, to) co conn[i] va
+ * axon_spikes[i] deu bang 1: *v += row->weights[axon_type[i]], (*active)++.
+ * conn: bitvec ket noi, chi doc cac bit trong [from, to). Khong dem.
+ * RANC_ERR_RANGE: doan sai, hoac axon tich cuc co axon_type >= W. */
+int neuron_block_accumulate(const ranc_config *cfg, const csram_row_t *row,
+                            const uint64_t *conn, const uint64_t *axon_spikes,
+                            const uint8_t *axon_type, uint32_t from,
+                            uint32_t to, int64_t *v, uint64_t *active);
+
+/* Buoc 2 (leak, nguong, reset; muc 2c-2e): v la tong sau buoc 1. Ghi row->v
+ * va *fired. Khong dem. RANC_ERR_RANGE -> row giu nguyen. */
+int neuron_block_fire(const ranc_config *cfg, csram_row_t *row, int64_t v,
+                      bool *fired);
 
 #endif

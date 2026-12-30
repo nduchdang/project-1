@@ -110,6 +110,7 @@ Thư mục `--out` (mặc định `build/out`) chứa:
 | `summary.csv` | tổng từng sự kiện: `event,count,bits,bytes` |
 | `events.csv` | mỗi lần đếm một dòng: `tick,core,event,count,bits,bytes` (rất lớn; tắt bằng `--no-events`). Tick 0 = packet bơm trước tick 1 |
 | `per_core.csv` | tổng theo từng (core, sự kiện): `core,x,y,event,count,bits,bytes` (12 × 10 dòng với lưới 4 × 3) |
+| `calls.csv` | số lần gọi load / compute / store và chu kỳ mô phỏng theo core: `core,x,y,call,count,cycles` |
 
 `--bench <file> --label <tên>` thêm **một dòng** vào file CSV benchmark (tạo
 tiêu đề nếu file chưa có), gồm:
@@ -219,17 +220,13 @@ python scripts/gen_config1_model.py 1 build/config1_synth.json
   (`image,label,prediction,correct,score_0..score_9`). Nhãn lấy từ
   `--labels <file>` hoặc tự đoán từ tên file ảnh. `--latency L` (mặc định 2
   = số lớp của config 1): spike của ảnh k ra output bus ở tick k + L.
+- **Model đã huấn luyện:** thay `--model` bằng `mnist_output/mnist_config_1.json`
+  (92,19% trên 10.000 ảnh). File này có sẵn packet của 100 ảnh đầu; khi có
+  `--mnist`, chương trình bỏ các packet đó và chỉ dùng ảnh được chọn.
 - Với model tổng hợp, độ chính xác chỉ ở mức đoán bừa (200 ảnh đầu: 12,5%).
-  Để có độ chính xác thật, A cần xuất model TEA config 1 đã huấn luyện ra
-  `input.json` (cùng định dạng `rancutils.teaconversion`: 4 core 256×64 ở
-  hàng y = 0, 1 core 256×250 ở (0,1), output bus (0,2) × 250, axons
-  `[0,1]*128`, weights `[1,-1,1,-1]`, ngưỡng 0, leak = bias làm tròn); chạy
-  lại lệnh trên với `--model` là file đó, không cần sửa code.
 - **Lưu ý:** `gen_config1_model.py` tạo trọng số ngẫu nhiên có seed, **không
   phải model đã huấn luyện**. Model này đủ để chạy cả đường ống và đo số phép
-  toán/load/store (các số đếm chỉ phụ thuộc kích thước và số spike). Muốn
-  đo độ chính xác thì cần model huấn luyện bằng TEA (phần của A) xuất ra
-  `input.json` cùng định dạng.
+  toán/load/store (các số đếm chỉ phụ thuộc kích thước và số spike).
 - Đã đối chiếu: 3 ảnh đầu của tập test qua model trên cho `output.txt` giống
   từng byte với simulator RANC gốc chạy cùng model + packet.
 
@@ -250,9 +247,12 @@ Khóa lạ hoặc giá trị sai thì báo lỗi, và cấu hình giữ nguyên 
 | `bits` | 9 | độ rộng các trường số |
 | `sram_capacity_bytes` | 11776 | dung lượng CSRAM mỗi core (256 dòng × 46 byte) |
 | `row_scan` | `all` | `all` \| `used`: quét mọi dòng hay chỉ dòng có neuron |
-| `axon_scan` | `all` | `all` \| `active`: AND cả A axon hay chỉ axon có spike |
+| `axon_scan` | `all` | `all` \| `active`: AND cả A axon hay chỉ axon có spike (tile không có spike thì không đọc) |
 | `writeback` | `full_row` | `full_row` \| `potential`: ghi lại cả dòng hay chỉ trường v |
 | `skip_idle_cores` | 0 | 1 = bỏ qua core không có spike |
+| `num_compute_units` (P) | 1 | số neuron tính song song trong một core |
+| `tile_neurons` | 1 | số dòng (neuron) mỗi tile |
+| `tile_axons` | 0 | số cột (axon) mỗi tile, 0 = cả A |
 
 10 khóa đầu giống `simulator/config.json` gốc. Giá trị mặc định cho kết quả
 giống hệt simulator gốc.
@@ -266,6 +266,40 @@ bit, mặc định là 368 bit = 46 byte. Số dòng vừa SRAM là `floor(cap*8
 | 11776 byte (mặc định) | 256 |
 | 16 KB | 356 |
 | 64 KB | 1424 |
+
+## Tile và compute unit (T34, E1/E2)
+
+Crossbar N × A của mỗi core được cắt thành các tile `tile_neurons` ×
+`tile_axons`. Mỗi nhóm `tile_neurons` dòng: đọc (load) và tính (compute) lần
+lượt từng tile theo trục axon, giữ tổng dở dang, rồi ghi lại (store) một lần.
+`num_compute_units` neuron của tile được tính cùng lúc.
+
+| Đại lượng | Cách đếm |
+| --- | --- |
+| `load_calls`, `compute_calls` | 1 mỗi tile (tile đầu của nhóm đọc thêm phần tham số neuron) |
+| `store_calls` | 1 mỗi nhóm |
+| `load_cycles` | 1 chu kỳ mỗi dòng đọc (SRAM một cổng) |
+| `compute_cycles` | ceil(số dòng / P) × số axon xét |
+| `store_cycles` | 1 chu kỳ mỗi dòng ghi |
+| `sim_cycles` | mỗi tick lấy core chậm nhất (cộng thêm 2 chu kỳ điều khiển), rồi cộng các tick |
+
+Mặc định (tile 1 × 256, P = 1) ra đúng 66 050 chu kỳ mỗi tick như công thức
+2.4 của luận văn RANC, và mọi số đếm cũ giữ nguyên. Tile, P và `axon_scan`
+chỉ đổi số đếm, không đổi output (`tests/test_tile_engine.c`).
+
+```sh
+# thử một cấu hình
+./build/ranc_sim --model mnist_output/mnist_config_1.json \
+    --mnist data/mnist/t10k-images-idx3-ubyte --images 100 --no-events \
+    --set row_scan=used --set axon_scan=active \
+    --set tile_neurons=32 --set tile_axons=32 --set num_compute_units=8
+
+# chạy cả hai thí nghiệm, vẽ lại đồ thị (vài giây trên Linux)
+python scripts/sweep_arch.py
+
+# đối chiếu từng spike với mô hình Python độc lập (output của lệnh đầu)
+python scripts/ref_model.py build/out/output.txt
+```
 
 ## Tùy chọn dòng lệnh (đầy đủ)
 
@@ -286,8 +320,9 @@ bit, mặc định là 368 bit = 46 byte. Số dòng vừa SRAM là `floor(cap*8
 
 ## Định dạng config (đã chốt, T37)
 
-Từ T37 định dạng `configs/*.json` được giữ cố định: 16 khóa trong bảng ở mục
-"Cấu hình", không thêm hay đổi tên khóa nữa. Khóa lạ bị báo lỗi, nên một file
+Từ T37 định dạng `configs/*.json` được giữ cố định; T34 thêm ba khóa
+`num_compute_units`, `tile_neurons`, `tile_axons` (tổng cộng 19 khóa) với mặc
+định giữ nguyên hành vi cũ. Không đổi tên khóa đã có. Khóa lạ bị báo lỗi, nên một file
 config viết hôm nay vẫn đọc được ở các phiên bản sau. Muốn thí nghiệm thì dùng
 `--set` hoặc tạo file config riêng.
 
@@ -295,7 +330,8 @@ config viết hôm nay vẫn đọc được ở các phiên bản sau. Muốn t
 
 - NoC giao packet ngay trong tick (giống bản gốc): không mô phỏng trễ hay tắc
   nghẽn; chỉ đếm số hop.
-- `axon_scan = active` chưa có tác dụng (`neuron_block_run` chưa dùng).
+- Chu kỳ mô phỏng là mô hình (xem "Tile và compute unit"), không phải số đo
+  trên RTL: không pipeline, không tính trễ NoC.
 - `skip_idle_cores = 1` có thể đổi output khi neuron tự bắn được mà không cần
   spike vào (leak ≥ 0 và ngưỡng 0, như model TEA).
 - Model MNIST trong repo là model tổng hợp (trọng số ngẫu nhiên); cần model
@@ -466,8 +502,9 @@ So với bản phác thảo ban đầu, chữ ký có hai chỗ khác:
   để AND với `row->conn` theo từng word.
 
 Hàm đã được A cài đặt ở T13 (`src/neuron_block.c`); `tests/test_neuron_block.c`
-kiểm tra ca 4 axon × 2 neuron với số liệu tính tay. Lưu ý: khóa `axon_scan`
-chưa được hàm này dùng (`active` cho kết quả và số đếm giống `all`).
+kiểm tra ca 4 axon × 2 neuron với số liệu tính tay. Core controller
+gọi hai bước của hàm này (`neuron_block_accumulate`, `neuron_block_fire`) qua
+`tile_engine`.
 
 ## Module và phân công
 
@@ -485,6 +522,7 @@ chưa được hàm này dùng (`active` cho kết quả và số đếm giống
 | Ánh xạ ảnh → packet | `input_map.h/.c` | xong | T11 | B |
 | Tiện ích JSON | `json_util.h/.c` | xong | T08 | B |
 | Neuron block | `neuron_block.h/.c` | xong | T13 | A |
+| Tile + compute unit | `tile_engine.h/.c` | xong | T34 | A |
 | Core controller | `core_controller.h/.c` | xong | T19 | B |
 | Router / NoC (XY) | `noc.h/.c` | xong | T22 | B |
 | Vòng lặp tick | `sim.h/.c` | xong, khớp bản gốc | T21/T24 | Chung |
@@ -493,6 +531,8 @@ chưa được hàm này dùng (`active` cho kết quả và số đếm giống
 | Benchmark CSV | `bench.h/.c` | xong | T28/T30 | B |
 | CLI | `src/main.c` | xong | T06 | Chung |
 | Quét tham số, đồ thị | `scripts/sweep.py`, `scripts/plot.py` | xong | T35/T36 | B |
+| Thí nghiệm E1/E2 | `scripts/sweep_arch.py` | xong | T34 | A |
+| Mô hình tham chiếu Python | `scripts/ref_model.py` | xong | T09/T33 | A |
 | Kiểm chứng | `tests/test_sim.c`, `test_metrics.c`, `docs/kiem_chung.md` | xong | T32/T39 | B |
 | Demo | `scripts/demo.py` | xong | T43 | B |
 
@@ -510,8 +550,10 @@ configs/              default.json
 fixtures/             dữ liệu cho test: two_core.json, rand_s*.json, model_meta.json, bad_*.json
 fixtures/golden/      output chuẩn sinh bằng simulator RANC gốc
 scripts/              gen_fixture.py, gen_config1_model.py (sinh model có seed),
-                      sweep.py (quét tham số), plot.py (vẽ đồ thị SVG)
-results/              benchmark.csv + plots/*.svg + README.md (nhận xét)
+                      sweep.py (quét tham số), sweep_arch.py (E1/E2),
+                      ref_model.py (đối chiếu Python), plot.py (vẽ đồ thị SVG)
+results/              benchmark.csv + plots/*.svg + README.md (nhận xét),
+                      arch/ (E1/E2: CSV + SVG)
 docs/                 kiem_chung.md (đối chiếu bản gốc, công thức đếm),
                       bao_cao_phan_B.md (kết quả đo cho báo cáo)
 third_party/cjson/    cJSON v1.7.18

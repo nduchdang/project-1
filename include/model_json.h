@@ -48,6 +48,9 @@ void model_init(ranc_model *m);
 void model_free(ranc_model *m);
 uint64_t model_num_packets(const ranc_model *m);
 
+/* Bo moi packet dau vao, giu nguyen phan con lai. */
+void model_clear_packets(ranc_model *m);
+
 /* Them packet vao tick 'tick' (mo rong mang neu can). Loi -> m giu nguyen. */
 int model_add_packet(ranc_model *m, uint32_t tick, const ranc_in_packet *p);
 

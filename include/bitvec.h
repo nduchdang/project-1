@@ -23,6 +23,33 @@ static inline void bitvec_set(uint64_t *v, size_t i, int value)
     }
 }
 
+/* So bit 1 trong 'words' word. */
+static inline uint32_t bitvec_popcount(const uint64_t *v, size_t words)
+{
+    uint32_t n = 0;
+    size_t i;
+    for (i = 0; i < words; i++) {
+        uint64_t w = v[i];
+        while (w != 0) {
+            w &= w - 1u;
+            n++;
+        }
+    }
+    return n;
+}
+
+/* So bit 1 trong doan [from, to). */
+static inline uint32_t bitvec_popcount_range(const uint64_t *v, size_t from,
+                                             size_t to)
+{
+    uint32_t n = 0;
+    size_t i;
+    for (i = from; i < to; i++) {
+        n += (uint32_t)bitvec_get(v, i);
+    }
+    return n;
+}
+
 /* Doc 'width' bit (<= 32) bat dau tu bit 'off'. */
 static inline uint32_t bitvec_get_bits(const uint64_t *v, size_t off,
                                        uint32_t width)

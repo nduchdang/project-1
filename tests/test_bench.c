@@ -86,7 +86,8 @@ static void test_append_rows(void)
         fclose(fp);
     }
     CHECK_EQ(rows, 3); /* tieu de + 2 dong */
-    CHECK_EQ(ncol, 17 + 2 * PROF_NUM_EVENTS + 2 * BENCH_NUM_GROUPS);
+    CHECK_EQ(ncol, 17 + 2 * PROF_NUM_EVENTS + 2 * BENCH_NUM_GROUPS +
+                               3 + 2 * PROF_NUM_CALLS + 2);
     prof_free(&p);
     remove(BENCH_CSV);
 }

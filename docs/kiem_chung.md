@@ -72,10 +72,32 @@ bus nhận 10. Simulator cho đúng các số này.
   nghẽn, chỉ đếm số hop.
 - Packet đầu vào được bơm qua router của core (0,0) như bản gốc, nên cũng
   được tính vào `PKT_SEND/HOP/DELIVER`.
-- `axon_scan = active` chưa được `neuron_block_run` (A) dùng.
+- Chu kỳ mô phỏng (T34) là mô hình, không phải số đo trên RTL.
 - `skip_idle_cores = 1` có thể đổi output (xem `results/README.md`).
-- Model MNIST trong repo là model tổng hợp; độ chính xác đo được (12,5% trên
-  200 ảnh) chỉ ở mức đoán bừa. Đo độ chính xác thật cần model TEA config 1 đã
-  huấn luyện (phần của A). Bước dự đoán (`--mnist` → `predictions.csv`) đã
-  nối với OutputCollector + AdditivePooling của A và có test
-  (`tests/test_predict.c`).
+- Model tổng hợp (`gen_config1_model.py`) chỉ dùng để đo số đếm. Độ chính xác
+  thật đo bằng model đã huấn luyện `mnist_output/mnist_config_1.json`.
+
+## 4. Đối chiếu với mô hình Python (T09/T33)
+
+`scripts/ref_model.py` tính lại mạng config 1 từ file model bằng Python thuần
+(không dùng simulator), rồi so với `output.txt` ở từng cổng output:
+
+| Phép so | Kết quả |
+| --- | --- |
+| Spike output, 10.000 ảnh × 250 cổng | 0 / 2.500.000 khác nhau |
+| Độ chính xác tính bằng Python | 9.219 / 10.000 = 92,19% |
+| Cấu hình tile 32 × 32, P = 8, `used`, `active`, `potential` trên 10.000 ảnh | `output.txt` giống cấu hình gốc từng byte |
+
+Phép so này kiểm tra simulator tính đúng mạng đã xuất ra file; nó không chạy
+lại TensorFlow.
+
+## 5. Chu kỳ và tile (T34)
+
+`tests/test_tile_engine.c` kiểm tra:
+
+- cấu hình mặc định ra 66 050 chu kỳ mỗi tick, bằng công thức 2.4 của luận văn;
+- core 4 axon × 2 neuron với tile 2 × 2: số lần gọi, số bit, chu kỳ và điện thế
+  khớp số tính tay, với P = 1, 2, 4;
+- 100 tổ hợp tile × P × `axon_scan` × `writeback` trên 3 model ngẫu nhiên: output
+  giống file golden của RANC gốc; với `axon_scan = all`, tổng bit đọc và bit AND
+  không đổi theo tile.

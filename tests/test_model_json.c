@@ -435,6 +435,30 @@ static void test_meta(void)
     CHECK(memcmp(&meta, &before, sizeof(meta)) == 0);
 }
 
+/* Bo packet co san (dung khi --mnist thay bang anh khac) roi them lai duoc. */
+static void test_clear_packets(void)
+{
+    ranc_config cfg;
+    ranc_grid g;
+    ranc_model m;
+    ranc_in_packet pk = {0, 0, 1, 0};
+
+    ranc_config_default(&cfg);
+    CHECK_EQ(grid_init(&g, &cfg, NULL), RANC_OK);
+    model_init(&m);
+    CHECK_EQ(model_json_load(&m, &g, &cfg, "fixtures/two_core.json"), RANC_OK);
+    CHECK_EQ(model_num_packets(&m), 4);
+    model_clear_packets(&m);
+    CHECK_EQ(model_num_packets(&m), 0);
+    CHECK_EQ(m.num_ticks, 0);
+    CHECK_EQ(m.num_outputs, 2);
+    CHECK_EQ(model_add_packet(&m, 1, &pk), RANC_OK);
+    CHECK_EQ(model_num_packets(&m), 1);
+    model_clear_packets(NULL);
+    model_free(&m);
+    grid_free(&g);
+}
+
 int main(void)
 {
     printf("test_model_json\n");
@@ -446,6 +470,7 @@ int main(void)
     RUN(test_more_errors);
     RUN(test_reload_resets);
     RUN(test_add_packet);
+    RUN(test_clear_packets);
     RUN(test_meta);
     return TEST_RESULT();
 }

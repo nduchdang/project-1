@@ -14,7 +14,7 @@
 
 Trên tập kiểm tra gồm 10.000 ảnh MNIST, lần chạy được tổng hợp đạt 9.219 dự đoán đúng, tương ứng accuracy 92,19%. Kết quả dự đoán của chương trình C trùng với Python reference trên 10.000/10.000 mẫu (prediction agreement 100%). Đây là hai chỉ số khác nhau: accuracy phản ánh mức độ đúng so với nhãn thực tế, còn agreement phản ánh mức độ trùng khớp giữa hai chương trình.
 
-Profiler của hệ thống có các nhóm sự kiện để tổng hợp Load, Compute và Store. Báo cáo nêu rõ công thức phân nhóm và các giới hạn diễn giải. Do chưa có bản CSV/log profiler gốc được xác minh trong bộ tài liệu tổng hợp này, báo cáo không tự điền tổng số Load/Compute/Store. Các giá trị cần được lấy trực tiếp từ artifact profiler của đúng lần chạy benchmark.
+Profiler đếm hoạt động Load, Compute và Store tại nơi thao tác xảy ra. Trên lần chạy 10.000 ảnh ở cấu hình gốc, Load và Store mỗi nhóm chiếm 34,0% tổng số bit, Compute 30,6% và truyền thông 1,3%. Hai thí nghiệm kiến trúc (số compute unit và kích thước tile) cho thấy có thể giảm số chu kỳ mô phỏng 9,7 lần và lưu lượng SRAM 11,8 lần mà output không đổi.
 
 ## 1. Giới thiệu
 
@@ -188,6 +188,25 @@ Theo cấu hình được phân tích, vector đầu vào 784 phần tử đư�
 
 Mỗi nhánh tương ứng 64 đơn vị đầu ra; bốn nhánh tạo vector ghép 256 phần tử trước khi đưa vào TeaLayer cuối gồm 250 đơn vị.
 
+```text
+ anh 784 pixel (pixel >= 128 -> spike)
+   [0:256)      [176:432)    [352:608)    [528:784)
+      |             |            |            |
+      v             v            v            v
+ core (0,0)    core (1,0)   core (2,0)   core (3,0)     lop 1: 256 axon x 64 neuron
+   64 spike      64 spike     64 spike     64 spike
+      |             |            |            |
+ axon 0..63   axon 64..127 axon 128..191 axon 192..255
+      +-------------+-----+------+------------+
+                          v
+                     core (0,1)                         lop 2: 256 axon x 250 neuron
+                          |
+                          v
+                  output bus (0,2), 250 cong
+                          |
+        diem lop c = tong cong c, c+10, ..., c+240  ->  argmax
+```
+
 Các đoạn trên là các slice liên tiếp của vector flatten. Không nên diễn giải chúng thành bốn vùng crop 2D độc lập nếu không có bước chuyển đổi tương ứng.
 
 ### 5.2. Core và output
@@ -218,6 +237,8 @@ Trên lần đánh giá 10.000 ảnh, kết quả class prediction của C đư�
 | Số dự đoán sai khác | 0 |
 | Prediction agreement | 100% |
 
+Ngoài ra, `scripts/ref_model.py` tính lại mạng từ file model bằng Python thuần và so ở mức spike, chặt hơn mức class: 0 trên 2.500.000 giá trị output (10.000 ảnh × 250 cổng) khác nhau.
+
 Prediction agreement 100% cho thấy hai chương trình trả về cùng class prediction trên các mẫu đã kiểm tra. Chỉ số này không có nghĩa accuracy trên nhãn thực tế bằng 100%.
 
 ## 7. Thực nghiệm MNIST
@@ -241,7 +262,8 @@ Prediction agreement 100% cho thấy hai chương trình trả về cùng class 
 | Dự đoán sai | 781 |
 | Accuracy | 92,19% |
 | Prediction agreement C/Python | 100% |
-| Tổng số packet được ghi nhận | 1.541.670 |
+| Số packet đầu vào (ảnh → core lớp 1) | 1.541.670 |
+| Tổng số packet gửi (đầu vào + spike của neuron) | 3.572.129 |
 | Tổng số tick mô phỏng | 10.002 |
 
 Công thức accuracy:
@@ -320,57 +342,110 @@ Các bộ đếm này không đồng nhất với nhóm `Compute` của profiler
 
 ### 8.3. Bảng kết quả profiler
 
-Bộ tài liệu tổng hợp hiện tại xác nhận được công thức phân nhóm, nhưng chưa kèm log/CSV gốc đủ để xác minh tổng số của đúng lần chạy MNIST 10.000 ảnh. Vì vậy, không điền số liệu ước lượng vào bảng.
+Số liệu của lần chạy 10.000 ảnh, 10.002 tick, cấu hình gốc (`configs/default.json`), lấy từ `results/mnist_trained_eval_10000/summary.csv`. Chạy lại bằng lệnh ở Phụ lục A cho đúng các số này.
 
-| Chỉ số | Nguồn cần lấy | Giá trị |
-|---|---|---:|
-| Load | `SRAM_READ + SCHED_READ` | Chờ trích xuất CSV/log |
-| Compute (profiler) | `OP_AND + OP_ADD` | Chờ trích xuất CSV/log |
-| Store | `SRAM_WRITE + SCHED_WRITE + SCHED_CLEAR` | Chờ trích xuất CSV/log |
-| MUL | Compute Engine stats | Chờ trích xuất |
-| ADD | Compute Engine stats | Chờ trích xuất |
-| CMP | Compute Engine stats | Chờ trích xuất |
-| SRAM read/write bytes hoặc bits | Profiler | Chờ trích xuất |
+| Sự kiện | Số lần | Bit | MB (10^6 byte) |
+|---|---:|---:|---:|
+| SRAM_READ | 28.165.632 | 10.364.952.576 | 1.295,6 |
+| SCHED_READ | 110.022 | 28.165.632 | 3,5 |
+| SRAM_WRITE | 28.165.632 | 10.364.952.576 | 1.295,6 |
+| SCHED_WRITE | 2.960.325 | 2.960.325 | 0,4 |
+| SCHED_CLEAR | 110.022 | 28.165.632 | 3,5 |
+| OP_AND | 28.165.632 | 7.210.401.792 | 901,3 |
+| OP_ADD | 238.585.660 | 2.147.270.940 | 268,4 |
+| PKT_SEND | 3.572.129 | 107.163.870 | 13,4 |
+| PKT_HOP | 6.579.672 | 197.390.160 | 24,7 |
+| PKT_DELIVER | 3.572.129 | 107.163.870 | 13,4 |
 
-**Lưu ý:** Không sử dụng các số Load/Compute/Store từng được nêu trong bản nháp trước vì chưa tìm thấy artifact gốc xác minh chúng. Khi bổ sung số liệu, cần ghi rõ số mẫu, cấu hình, đơn vị, cách reset counter và nguồn CSV/log.
+| Nhóm | Số lần | Bit | Tỉ lệ theo bit |
+|---|---:|---:|---:|
+| Load | 28.275.654 | 10.393.118.208 | 34,0% |
+| Store | 31.235.979 | 10.396.078.533 | 34,0% |
+| Compute | 266.751.292 | 9.357.672.732 | 30,6% |
+| Truyền thông | 13.723.930 | 411.717.900 | 1,3% |
+
+Tự kiểm: SRAM_READ = 10.002 tick × 11 core × 256 dòng = 28.165.632 lần, mỗi lần 368 bit.
+
+MUL/ADD/CMP của Compute Engine thuộc bản TeaLayer dạng ma trận, không nằm trong lần chạy simulator. Theo công thức trong `src/compute_wrapper.c`, một ảnh qua config 1 (batch 1, có bias) cần 259.072 MUL, 130.042 ADD và 259.578 CMP. RANC không có phép nhân: trọng số chỉ được cộng khi axon có spike và có kết nối, nên trung bình một ảnh chỉ cần khoảng 23.900 phép cộng ở cấu hình gốc.
 
 ### 8.4. Nhận xét
 
-Việc tách các bộ đếm cho phép đánh giá hệ thống ở nhiều mức:
+- Đọc và ghi CSRAM chiếm phần lớn lưu lượng vì cấu hình gốc đọc rồi ghi lại cả dòng 368 bit của mọi neuron ở mọi tick, kể cả 6 core trống và các dòng không dùng.
+- Truyền thông trên NoC nhỏ vì mỗi packet chỉ 30 bit.
+- MUL/ADD/CMP và nhóm Compute của profiler mô tả hai cách cài đặt khác nhau, không cộng vào nhau.
+- Số packet và số tick không phải thời gian chạy của phần cứng.
 
-- Load/Store phản ánh hoạt động di chuyển dữ liệu và truy cập bộ nhớ theo quy ước profiler.
-- Compute profiler phản ánh nhóm thao tác logic được profiler phân loại.
-- MUL/ADD/CMP phản ánh hoạt động phép toán tại Compute Engine.
-- Packet và tick phản ánh hoạt động truyền thông và tiến trình mô phỏng.
+## 9. Thí nghiệm kiến trúc
 
-Không nên dùng riêng số packet hoặc số tick để suy ra số lần Load/Store hay thời gian thực thi phần cứng.
+### 9.1. Thiết lập
 
-## 9. Hạn chế và hướng phát triển
+Crossbar của mỗi core được cắt thành tile `tile_neurons` × `tile_axons`; `num_compute_units` neuron trong tile được tính cùng lúc (`src/tile_engine.c`). Workload cố định: model đã huấn luyện, 100 ảnh đầu của tập test, `row_scan = used`. Mọi cấu hình cho output giống cấu hình gốc từng byte.
+
+Mô hình chu kỳ: 1 chu kỳ mỗi dòng đọc, 1 chu kỳ mỗi axon trên mỗi compute unit, 1 chu kỳ mỗi dòng ghi, 2 chu kỳ điều khiển mỗi tick; các core chạy song song nên mỗi tick tính theo core chậm nhất. Với cấu hình gốc mô hình cho 66.050 chu kỳ mỗi tick, trùng công thức 2.4 của luận văn RANC.
+
+### 9.2. E1: số compute unit (tile 32 × 32)
+
+| Compute unit | 1 | 2 | 4 | 8 | 16 | 32 |
+|---|---:|---:|---:|---:|---:|---:|
+| Chu kỳ / tick | 66.252 | 34.252 | 18.380 | 10.444 | 6.348 | 4.300 |
+| Nhanh hơn | 1,00 | 1,93 | 3,60 | 6,34 | 10,44 | 15,41 |
+
+![Tốc độ theo số compute unit](../results/arch/cu_speedup.svg)
+
+Số phép toán và số bit SRAM không đổi. Tốc độ không tăng tuyến tính vì load và store vẫn tuần tự: ở core lớn nhất, 2.252 chu kỳ mỗi tick là phần cố định.
+
+### 9.3. E2: kích thước tile (4 compute unit)
+
+| Tile | Load = compute call | Store call | Chu kỳ / tick | KB đọc, `active` | Chu kỳ / tick, `active` |
+|---|---:|---:|---:|---:|---:|
+| 8 × 8 | 208.896 | 6.528 | 24.380 | 1.786 | 17.189 |
+| 16 × 16 | 52.224 | 3.264 | 20.380 | 1.962 | 13.253 |
+| 32 × 32 | 13.056 | 1.632 | 18.380 | 2.118 | 11.271 |
+| 64 × 64 | 3.264 | 816 | 17.380 | 2.147 | 10.279 |
+| 128 × 128 | 1.224 | 612 | 16.880 | 2.204 | 9.782 |
+| 256 × 256 | 510 | 510 | 16.630 | 2.295 | 9.534 |
+
+Ba cột đầu là `axon_scan = all`; ở chế độ này mọi tile đều đọc 2.319 KB.
+
+![Số lần gọi theo tile](../results/arch/tile_calls.svg)
+
+![Bit đọc SRAM theo tile](../results/arch/tile_bits.svg)
+
+Khi xét mọi axon, tile chỉ đổi cách chia công việc: tile nhỏ cần nhiều lần gọi và nhiều chu kỳ hơn, tổng dữ liệu không đổi. Khi bỏ qua tile không có spike (`axon_scan = active`), tile 8 × 8 đọc ít hơn 23% còn tile 256 × 256 chỉ ít hơn 1%. Tile lớn cũng cần bộ đệm lớn: khoảng 576 byte với 32 × 32 và 11.776 byte, bằng cả CSRAM của core, với 256 × 256.
+
+### 9.4. Kết hợp trên 10.000 ảnh
+
+Cấu hình tile 32 × 32, 8 compute unit, `row_scan = used`, `axon_scan = active`, `writeback = potential`, so với cấu hình gốc:
+
+| Chỉ số | Gốc | Kết hợp | Giảm |
+|---|---:|---:|---:|
+| Chu kỳ mô phỏng | 660.632.100 | 67.911.676 | 9,7 lần |
+| Bit đọc + ghi SRAM | 20.729.905.152 | 1.759.988.148 | 11,8 lần |
+| Accuracy | 92,19% | 92,19% | output giống từng byte |
+
+## 10. Hạn chế và hướng phát triển
 
 ### 10.1. Hạn chế
 
 1. Đây là mô phỏng phần mềm, chưa phải triển khai RTL hoặc đo đạc trên chip vật lý.
-2. Các bộ đếm profiler phải được diễn giải theo đúng đơn vị implementation; chưa có cơ sở để chuyển mọi counter thành số lần gọi thao tác.
-3. Bảng tổng Load/Compute/Store của lần chạy MNIST 10.000 ảnh cần được bổ sung từ artifact gốc.
-4. Kết quả accuracy phụ thuộc vào model, cấu hình và tập dữ liệu được sử dụng; cần lưu chính xác các artifact để tái lập.
-5. Cần phân biệt prediction agreement với accuracy khi đánh giá độ đúng của mô hình.
+2. Chu kỳ ở mục 9 là mô hình: load, compute, store nối tiếp, không pipeline, không tính trễ và tắc nghẽn của NoC.
+3. Accuracy phụ thuộc vào model và tập dữ liệu; các số ở đây chỉ cho model config 1 trong `mnist_output/`.
+4. Thí nghiệm E1/E2 chạy trên 100 ảnh; chỉ cấu hình kết hợp ở mục 9.4 được chạy trên đủ 10.000 ảnh.
 
 ### 10.2. Hướng phát triển
 
-- Bổ sung bảng profiler đã xác minh cho cùng lần chạy 10.000 ảnh.
-- Thống nhất đơn vị và định nghĩa của Load, Compute, Store.
-- Hoàn thiện benchmark sweep giữa các cấu hình compute/tile nếu nằm trong phạm vi yêu cầu.
-- Bổ sung sơ đồ mapping core, neuron, axon và OutputBus.
-- Chuẩn hóa script build/run và quy trình tái lập kết quả.
-- Bổ sung phân tích lỗi theo từng lớp, đặc biệt các lớp 8 và 9.
+- Thêm pipeline load/compute/store và trễ NoC vào mô hình chu kỳ.
+- Quy đổi số bit và số phép toán sang năng lượng với một công nghệ cụ thể.
+- Thử các cấu hình mạng khác của `mnist_sweep.py`.
+- Phân tích lỗi theo từng lớp, đặc biệt các lớp 8 và 9.
 
-## 10. Kết luận
+## 11. Kết luận
 
 Đề tài đã xây dựng được nền tảng mô phỏng hành vi RANC bằng C và tích hợp mô hình TeaLayer vào bài toán phân loại MNIST. Các thành phần quan trọng gồm Tensor, TeaLayer, NeuronBlock, Compute Engine, xử lý output, pooling và prediction đã được triển khai và kiểm thử trong quá trình phát triển. Các thành phần SRAM, Load/Store, Scheduler, Router và profiler được tổ chức theo phân công tích hợp của dự án.
 
 Trên tập kiểm tra 10.000 ảnh, hệ thống đạt accuracy 92,19%, với 9.219 ảnh được phân loại đúng. Dự đoán của C trùng với Python reference trên toàn bộ 10.000 mẫu đã đối chiếu. Kết quả này cho thấy implementation C có tính nhất quán cao với kết quả tham chiếu ở mức class prediction trên workload được kiểm tra.
 
-Để hoàn thiện đánh giá hiệu năng, cần bổ sung số liệu Load/Compute/Store lấy trực tiếp từ profiler của đúng lần chạy, kèm đơn vị và cấu hình. Sau bước xác minh đó, báo cáo có thể được chốt cùng các artifact và hướng dẫn tái lập.
+Số liệu profiler cho thấy bộ nhớ CSRAM là nơi tốn nhất của cấu hình gốc. Chỉ quét neuron có thật, bỏ qua vùng không có spike, chỉ ghi lại điện thế và tính 8 neuron song song giúp giảm 9,7 lần số chu kỳ mô phỏng và 11,8 lần lưu lượng SRAM, trong khi output không thay đổi.
 
 ---
 
@@ -387,7 +462,18 @@ results/
     output.txt
 ```
 
-Các lệnh build và chạy chính thức cần được sao chép từ README/script của revision được dùng để tạo kết quả. Không tự ghi lệnh giả định nếu tên executable, tham số hoặc đường dẫn ở revision hiện tại khác nhau.
+Tệp `output.txt` (khoảng 5 MB) không được commit; chạy lại bằng các lệnh sau (cách tải MNIST xem README):
+
+```sh
+make && make test
+# lần chạy 10.000 ảnh ở mục 7 và 8
+./build/ranc_sim --model mnist_output/mnist_config_1.json \
+    --mnist data/mnist/t10k-images-idx3-ubyte --images 10000 \
+    --no-events --out build/eval10k
+python scripts/ref_model.py build/eval10k/output.txt
+# thí nghiệm ở mục 9 -> results/arch/
+python scripts/sweep_arch.py
+```
 
 ## Phụ lục B. Quy ước diễn giải chỉ số
 
